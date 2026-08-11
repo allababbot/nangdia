@@ -1,33 +1,42 @@
 package com.arisman.nangdia.data.assembler
 
+import com.arisman.nangdia.BuildConfig
 import com.arisman.nangdia.data.mapper.applyTmdbEnrichment
 import com.arisman.nangdia.data.mapper.toBootstrapMediaDetail
 import com.arisman.nangdia.data.mapper.toMediaDetail
-import com.arisman.nangdia.data.remote.MdbListRemoteDataSource
+import com.arisman.nangdia.data.remote.MdbListService
+import com.arisman.nangdia.data.remote.TmdbService
 import com.arisman.nangdia.data.remote.dto.TmdbDetailResponse
 import com.arisman.nangdia.domain.model.MediaDetail
 import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaProvider
-import com.arisman.nangdia.util.Resource
 import javax.inject.Inject
 
 class TitleDetailAssembler @Inject constructor(
-    private val remoteDataSource: MdbListRemoteDataSource
+    private val mdbApi: MdbListService,
+    private val tmdbApi: TmdbService
 ) {
     suspend fun load(identity: MediaIdentity): MediaDetail? {
-        val mdblistResponse = remoteDataSource.getMediaDetails(identity.id, identity.kind.wire, identity.provider.value)
+        val mdblistResponse = try {
+            mdbApi.getMediaDetails(
+                mediaProvider = identity.provider.value,
+                mediaType = identity.kind.wire,
+                mediaId = identity.id
+            )
+        } catch (e: Exception) {
+            null
+        }
 
-        var base: MediaDetail? = null
+        var base: MediaDetail? = mdblistResponse?.toMediaDetail()
         var tmdbData: TmdbDetailResponse? = null
 
-        if (mdblistResponse is Resource.Success && mdblistResponse.data != null) {
-            base = mdblistResponse.data.toMediaDetail()
-        } else if (identity.provider == MediaProvider.TMDB) {
+        if (base == null && identity.provider == MediaProvider.TMDB) {
             val tmdbId = identity.id.toIntOrNull()
             if (tmdbId != null) {
-                val tmdbResponse = remoteDataSource.getTmdbDetail(tmdbId, identity.kind.wire)
-                if (tmdbResponse is Resource.Success && tmdbResponse.data != null) {
-                    tmdbData = tmdbResponse.data
+                val tmdbResponse = fetchTmdbDetail(tmdbId, identity.kind)
+                if (tmdbResponse != null) {
+                    tmdbData = tmdbResponse
                     base = tmdbData.toBootstrapMediaDetail(identity.kind)
                 }
             }
@@ -36,14 +45,24 @@ class TitleDetailAssembler @Inject constructor(
         if (base == null) return null
 
         if (base.tmdbId != null) {
-            val enrichData = tmdbData
-                ?: remoteDataSource.getTmdbDetail(base.tmdbId, base.mediaType.wire)
-                    .let { if (it is Resource.Success) it.data else null }
+            val enrichData = tmdbData ?: fetchTmdbDetail(base.tmdbId, base.mediaType)
             if (enrichData != null) {
                 base = applyTmdbEnrichment(base, enrichData)
             }
         }
 
         return base
+    }
+
+    private suspend fun fetchTmdbDetail(tmdbId: Int, kind: MediaKind): TmdbDetailResponse? {
+        return try {
+            if (kind == MediaKind.SHOW) {
+                tmdbApi.getTvDetail(tvId = tmdbId, apiKey = BuildConfig.TMDB_API_KEY)
+            } else {
+                tmdbApi.getMovieDetail(movieId = tmdbId, apiKey = BuildConfig.TMDB_API_KEY)
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 }

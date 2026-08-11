@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
-import com.arisman.nangdia.domain.repository.MdbListRepository
+import com.arisman.nangdia.domain.repository.SearchRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.launchIn
@@ -30,7 +30,7 @@ data class AdvancedSearchState(
 
 @HiltViewModel
 class AdvancedSearchViewModel @Inject constructor(
-    private val repository: MdbListRepository
+    private val searchRepository: SearchRepository
 ) : ViewModel() {
 
     private val _state = mutableStateOf(AdvancedSearchState())
@@ -75,7 +75,7 @@ class AdvancedSearchViewModel @Inject constructor(
             _state.value.selectedGenres.joinToString(",")
         } else null
 
-        repository.discoverMedia(
+        searchRepository.discoverMedia(
             type = _state.value.mediaType,
             sortBy = _state.value.sortBy,
             genres = genresString,

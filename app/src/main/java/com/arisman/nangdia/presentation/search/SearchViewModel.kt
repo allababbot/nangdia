@@ -7,7 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.arisman.nangdia.domain.model.MediaIdentity
 import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
-import com.arisman.nangdia.domain.repository.MdbListRepository
+import com.arisman.nangdia.domain.repository.DetailRepository
+import com.arisman.nangdia.domain.repository.SearchRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -19,7 +20,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val repository: MdbListRepository
+    private val searchRepository: SearchRepository,
+    private val detailRepository: DetailRepository
 ) : ViewModel() {
 
     private val _state = mutableStateOf(SearchState())
@@ -57,7 +59,7 @@ class SearchViewModel @Inject constructor(
     }
 
     private fun searchMedia(query: String, type: MediaKind? = null, year: String? = null) {
-        repository.searchMedia(query, type, year).onEach { result ->
+        searchRepository.searchMedia(query, type, year).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     val newResults = result.data ?: emptyList()
@@ -85,7 +87,7 @@ class SearchViewModel @Inject constructor(
     private fun fetchCastForResults(medias: List<MediaSearchResult>) {
         medias.forEach { media ->
             viewModelScope.launch {
-                repository.getMediaDetail(MediaIdentity.forResult(media))
+                detailRepository.getMediaDetail(MediaIdentity.forResult(media))
                     .onEach { result ->
                         if (result is Resource.Success) {
                             val castNames = result.data?.cast?.take(5)?.map { it.name } ?: emptyList()

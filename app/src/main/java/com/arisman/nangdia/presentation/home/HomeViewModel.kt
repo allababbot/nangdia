@@ -2,7 +2,7 @@ package com.arisman.nangdia.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arisman.nangdia.domain.repository.MdbListRepository
+import com.arisman.nangdia.domain.repository.ListsRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val repository: MdbListRepository
+    private val listsRepository: ListsRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -27,7 +27,7 @@ class HomeViewModel @Inject constructor(
 
     private fun getPopularMovies() {
         viewModelScope.launch {
-            repository.getPopularMovies().collectLatest { result ->
+            listsRepository.getPopularMovies().collectLatest { result ->
                 when (result) {
                     is Resource.Success -> {
                         _state.update { it.copy(popularMovies = result.data ?: emptyList()) }
@@ -45,7 +45,7 @@ class HomeViewModel @Inject constructor(
 
     private fun getPopularTvShows() {
         viewModelScope.launch {
-            repository.getPopularTvShows().collectLatest { result ->
+            listsRepository.getPopularTvShows().collectLatest { result ->
                 when (result) {
                     is Resource.Success -> {
                         _state.update { 
