@@ -12,6 +12,8 @@ interface SearchRepository {
         year: String? = null
     ): Flow<Resource<List<MediaSearchResult>>>
 
+    fun fetchCast(result: MediaSearchResult): Flow<Resource<List<String>>>
+
     fun discoverMedia(
         type: MediaKind,
         sortBy: String = "popularity.desc",

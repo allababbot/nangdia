@@ -48,6 +48,24 @@ class SearchRepositoryImpl @Inject constructor(
         }
     }
 
+    override fun fetchCast(result: MediaSearchResult): Flow<Resource<List<String>>> = flowResource {
+        if (result.cast.isNotEmpty()) {
+            result.cast.take(5)
+        } else {
+            val tmdbId = result.tmdbId
+            if (tmdbId != null) {
+                val credits = if (result.mediaType == MediaKind.SHOW) {
+                    tmdbApi.getTvCredits(tvId = tmdbId, apiKey = BuildConfig.TMDB_API_KEY)
+                } else {
+                    tmdbApi.getMovieCredits(movieId = tmdbId, apiKey = BuildConfig.TMDB_API_KEY)
+                }
+                credits.cast.take(5).map { it.name }
+            } else {
+                emptyList()
+            }
+        }
+    }
+
     override fun discoverMedia(
         type: MediaKind,
         sortBy: String,

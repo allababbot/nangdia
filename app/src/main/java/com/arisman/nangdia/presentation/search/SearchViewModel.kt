@@ -4,10 +4,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arisman.nangdia.domain.model.MediaIdentity
 import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
-import com.arisman.nangdia.domain.repository.DetailRepository
 import com.arisman.nangdia.domain.repository.SearchRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,8 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val searchRepository: SearchRepository,
-    private val detailRepository: DetailRepository
+    private val searchRepository: SearchRepository
 ) : ViewModel() {
 
     private val _state = mutableStateOf(SearchState())
@@ -87,10 +84,10 @@ class SearchViewModel @Inject constructor(
     private fun fetchCastForResults(medias: List<MediaSearchResult>) {
         medias.forEach { media ->
             viewModelScope.launch {
-                detailRepository.getMediaDetail(MediaIdentity.forResult(media))
+                searchRepository.fetchCast(media)
                     .onEach { result ->
                         if (result is Resource.Success) {
-                            val castNames = result.data?.cast?.take(5)?.map { it.name } ?: emptyList()
+                            val castNames = result.data ?: emptyList()
                             val currentMap = _state.value.castMap.toMutableMap()
                             currentMap[media.id.toString()] = castNames
                             _state.value = _state.value.copy(castMap = currentMap)
