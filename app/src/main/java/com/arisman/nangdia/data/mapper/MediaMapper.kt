@@ -3,15 +3,16 @@ package com.arisman.nangdia.data.mapper
 import com.arisman.nangdia.data.remote.dto.GenreDto
 import com.arisman.nangdia.data.remote.dto.MdbListItem
 import com.arisman.nangdia.data.remote.dto.MediaDetailResponse
-import com.arisman.nangdia.data.remote.dto.Rating
+import com.arisman.nangdia.data.remote.dto.Rating as RatingDto
 import com.arisman.nangdia.data.remote.dto.SearchItem
 import com.arisman.nangdia.data.remote.dto.Stream
 import com.arisman.nangdia.data.remote.dto.TmdbDetailResponse
 import com.arisman.nangdia.data.remote.dto.TmdbSearchResultDto
+import com.arisman.nangdia.domain.model.DisplayRating
 import com.arisman.nangdia.domain.model.MediaDetail
-import com.arisman.nangdia.domain.model.MediaRating
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.domain.model.MediaStream
+import com.arisman.nangdia.domain.model.Rating
 import kotlinx.serialization.json.*
 
 fun SearchItem.toMediaSearchResult(): MediaSearchResult {
@@ -25,7 +26,7 @@ fun SearchItem.toMediaSearchResult(): MediaSearchResult {
         imdbId = ids?.imdbId,
         tmdbId = ids?.tmdbId,
         traktId = ids?.traktId,
-        score = score,
+        score = Rating.scoreFromMdbList(score, null, null, null),
         poster = formattedPoster,
         cast = credits?.cast?.take(2)?.map { it.name } ?: emptyList()
     )
@@ -46,7 +47,7 @@ fun MdbListItem.toMediaSearchResult(): MediaSearchResult {
         imdbId = ids?.imdb ?: imdbId,
         tmdbId = ids?.tmdb,
         traktId = ids?.trakt,
-        score = score ?: scoreAverage?.toInt() ?: mdblistScore ?: (rating?.times(10))?.toInt(),
+        score = Rating.scoreFromMdbList(score, scoreAverage, rating, mdblistScore),
         poster = formattedPoster
     )
 }
@@ -72,7 +73,7 @@ fun TmdbSearchResultDto.toMediaSearchResult(fallbackMediaType: String? = null): 
         imdbId = null, // Will be fetched later if needed
         tmdbId = id,
         traktId = null,
-        score = (voteAverage?.times(10))?.toInt(), // Convert 0-10 to 0-100
+        score = Rating.scoreFromTmdb(voteAverage),
         poster = formattedPoster
     )
 }
@@ -117,7 +118,7 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
         rank = rank,
         seasonsCount = seasonsCount,
         episodesCount = episodesCount,
-        ratings = ratings.map { it.toMediaRating() },
+        ratings = ratings.map { it.toDisplayRating() },
         genres = genres.mapNotNull { it.name },
         streams = streams.map { it.toMediaStream() },
         keywords = keywords.mapNotNull { 
@@ -225,8 +226,8 @@ private fun formatPosterUrl(poster: String?): String? {
     return "https://image.tmdb.org/t/p/w500$path"
 }
 
-fun Rating.toMediaRating(): MediaRating {
-    return MediaRating(
+fun RatingDto.toDisplayRating(): DisplayRating {
+    return Rating.fromRaw(
         source = source,
         value = value,
         score = score,

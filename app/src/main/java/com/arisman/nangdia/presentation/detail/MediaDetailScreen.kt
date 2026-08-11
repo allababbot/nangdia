@@ -41,13 +41,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.arisman.nangdia.domain.model.DisplayRating
 import com.arisman.nangdia.domain.model.MediaDetail
-import com.arisman.nangdia.domain.model.MediaRating
 import com.arisman.nangdia.domain.model.MediaStream
 import com.arisman.nangdia.domain.model.MediaCast
+import com.arisman.nangdia.domain.model.Rating
 import com.arisman.nangdia.util.MediaPresentationUtil
 import com.arisman.nangdia.util.NumberFormatUtil
-import com.arisman.nangdia.util.RatingFormatUtil
+import com.arisman.nangdia.util.ratingColor
 import com.arisman.nangdia.ui.theme.BrandInk
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,7 +62,7 @@ fun MediaDetailScreen(
 ) {
     val state = viewModel.state.value
     val isBookmarked by viewModel.isBookmarked
-    var selectedRating by remember { mutableStateOf<MediaRating?>(null) }
+    var selectedRating by remember { mutableStateOf<DisplayRating?>(null) }
     var menuExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -207,22 +208,7 @@ fun MediaDetailScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
                                 ) {
-                                    val sortedRatings = detail.ratings.sortedBy { rating ->
-                                        val sourceName = rating.source.lowercase().replace(" ", "")
-                                        when {
-                                            sourceName == "imdb" -> 1
-                                            sourceName == "rotten" || sourceName == "tomatoes" || sourceName == "rottentomatoes" || sourceName == "rt" -> 2
-                                            sourceName == "popcorn" || sourceName == "tomatoesaudience" || sourceName == "rottentomatoesaudience" -> 3
-                                            sourceName.contains("metacriticuser") -> 4
-                                            sourceName.contains("metacritic") -> 5
-                                            sourceName == "tmdb" || sourceName == "themoviedb" -> 6
-                                            sourceName == "trakt" || sourceName == "trakttv" -> 7
-                                            sourceName == "letterboxd" -> 8
-                                            sourceName == "rogerebert" -> 9
-                                            sourceName == "myanimelist" || sourceName == "mal" -> 10
-                                            else -> 99
-                                        }
-                                    }
+                                    val sortedRatings = detail.ratings.sortedBy { it.order }
                                     items(sortedRatings) { rating ->
                                         RatingChip(
                                             rating = rating,
@@ -672,11 +658,10 @@ fun InfoRow(label: String, value: String) {
 
 @Composable
 fun RatingChip(
-    rating: MediaRating,
+    rating: DisplayRating,
     onClick: () -> Unit
 ) {
-    val score = RatingFormatUtil.getNormalizedScore(rating)
-    val color = RatingFormatUtil.getRatingColor(score)
+    val color = ratingColor(rating.tone)
 
     Card(
         onClick = onClick,
@@ -692,14 +677,14 @@ fun RatingChip(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = RatingFormatUtil.shortenSourceName(rating.source).uppercase(),
+                text = rating.shortName.uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = BrandInk,
                 maxLines = 1
             )
             Text(
-                text = score?.let { "$it%" } ?: "-",
+                text = rating.score?.let { "$it%" } ?: "-",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
                 color = BrandInk
@@ -710,15 +695,14 @@ fun RatingChip(
 
 @Composable
 fun RatingDetailDialog(
-    rating: MediaRating,
+    rating: DisplayRating,
     detail: MediaDetail,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val normalizedScore = RatingFormatUtil.getNormalizedScore(rating)
-    val color = RatingFormatUtil.getRatingColor(normalizedScore)
-    val formattedRating = RatingFormatUtil.getFormattedRating(rating)
-    val sourceUrl = RatingFormatUtil.getSourceUrl(rating, detail)
+    val color = ratingColor(rating.tone)
+    val formattedRating = rating.label
+    val sourceUrl = Rating.sourceUrl(rating, detail)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -742,7 +726,7 @@ fun RatingDetailDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = normalizedScore?.let { "$it%" } ?: "-",
+                        text = rating.score?.let { "$it%" } ?: "-",
                         color = BrandInk,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.ExtraBold
@@ -838,11 +822,11 @@ fun RecommendationItem(
                     contentScale = ContentScale.Crop
                 )
                 recommendation.score?.let { score ->
-                    val ratingColor = RatingFormatUtil.getRatingColor(score)
+                    val color = ratingColor(score)
                     Surface(
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f),
                         shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(1.dp, ratingColor.copy(alpha = 0.22f)),
+                        border = BorderStroke(1.dp, color.copy(alpha = 0.22f)),
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(10.dp)
@@ -852,7 +836,7 @@ fun RecommendationItem(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = ratingColor
+                            color = color
                         )
                     }
                 }

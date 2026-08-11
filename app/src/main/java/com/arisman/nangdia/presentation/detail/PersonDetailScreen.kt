@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.arisman.nangdia.util.RatingFormatUtil
+import com.arisman.nangdia.util.ratingColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -264,11 +264,11 @@ fun KnownForCard(
                 )
                 rating?.let {
                     val score = (it * 10).toInt()
-                    val ratingColor = RatingFormatUtil.getRatingColor(score)
+                    val color = ratingColor(score)
                     Surface(
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f),
                         shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(1.dp, ratingColor.copy(alpha = 0.22f)),
+                        border = BorderStroke(1.dp, color.copy(alpha = 0.22f)),
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(10.dp)
@@ -278,7 +278,7 @@ fun KnownForCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = ratingColor
+                            color = color
                         )
                     }
                 }

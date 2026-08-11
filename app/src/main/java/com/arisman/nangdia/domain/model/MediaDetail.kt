@@ -35,7 +35,7 @@ data class MediaDetail(
     val country: String? = null,
     val status: String? = null,
     val voteCount: Int? = null,
-    val ratings: List<MediaRating> = emptyList(),
+    val ratings: List<DisplayRating> = emptyList(),
     val genres: List<String> = emptyList(),
     val streams: List<MediaStream> = emptyList(),
     val keywords: List<String> = emptyList(),
@@ -67,14 +67,6 @@ data class MediaEpisode(
     val stillPath: String?,
     val voteAverage: Double?,
     val runtime: Int?
-)
-
-data class MediaRating(
-    val source: String,
-    val value: Double?,
-    val score: Double?,
-    val votes: Int?,
-    val url: String?
 )
 
 data class MediaStream(

@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.util.MediaPresentationUtil
-import com.arisman.nangdia.util.RatingFormatUtil
+import com.arisman.nangdia.util.ratingColor
 
 @Composable
 fun MediaItem(
@@ -57,7 +57,7 @@ fun MediaItem(
                     contentScale = ContentScale.Crop
                 )
                 media.score?.let { score ->
-                    val color = RatingFormatUtil.getRatingColor(score)
+                    val color = ratingColor(score)
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),

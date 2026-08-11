@@ -13,8 +13,8 @@ The deep module that turns raw MDBList and TMDB payloads into a finished `MediaD
 _Avoid_: repository merge, detail loader, getMediaDetail
 
 **Rating**:
-A single source's score for a title, normalized to a 0–100 scale for display.
-_Avoid_: score (raw value), rating source
+The deep module that turns raw source payloads into display-ready ratings. Its seam is `Rating.fromRaw(...)` → `DisplayRating` (normalized 0–100 score, label, color tone, sort order, URL); cards derive their score through `Rating.scoreFromMdbList`/`scoreFromTmdb`. One source taxonomy is shared by all outputs.
+_Avoid_: score (raw value), rating source, RatingFormatUtil
 
 **Watchlist**:
 A locally stored list of titles the user has bookmarked.
