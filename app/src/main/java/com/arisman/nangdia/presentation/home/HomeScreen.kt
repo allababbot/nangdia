@@ -26,7 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.util.MediaPresentationUtil
-import com.arisman.nangdia.util.RatingFormatUtil
+import com.arisman.nangdia.util.ratingColor
 
 @Composable
 fun HomeScreen(
@@ -241,11 +241,11 @@ fun HomeMediaCard(
                     contentScale = ContentScale.Crop
                 )
                 media.score?.let { score ->
-                    val ratingColor = RatingFormatUtil.getRatingColor(score)
+                    val color = ratingColor(score)
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
-                        border = BorderStroke(1.dp, ratingColor.copy(alpha = 0.28f)),
+                        border = BorderStroke(1.dp, color.copy(alpha = 0.28f)),
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(10.dp)
@@ -253,7 +253,7 @@ fun HomeMediaCard(
                         Text(
                             text = "$score%",
                             style = MaterialTheme.typography.labelMedium,
-                            color = ratingColor,
+                            color = color,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )

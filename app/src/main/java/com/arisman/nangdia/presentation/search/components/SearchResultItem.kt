@@ -70,7 +70,7 @@ fun SearchResultItem(
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = media.mediaType.uppercase(),
+                        text = media.mediaType.name,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 10.sp

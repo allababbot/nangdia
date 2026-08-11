@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.util.MediaPresentationUtil
-import com.arisman.nangdia.util.RatingFormatUtil
+import com.arisman.nangdia.util.ratingColor
 
 @Composable
 fun CalendarItem(
@@ -89,7 +89,7 @@ fun CalendarItem(
             }
             media.score?.let { score ->
                 Spacer(modifier = Modifier.height(8.dp))
-                val color = RatingFormatUtil.getRatingColor(score)
+                val color = ratingColor(score)
                 Surface(
                     shape = RoundedCornerShape(999.dp),
                     color = color.copy(alpha = 0.14f),

@@ -104,24 +104,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    @Named("ImdbRetrofit")
-    fun provideImdbRetrofit(okHttpClient: OkHttpClient, json: Json): Retrofit {
-        val contentType = "application/json".toMediaType()
-        return Retrofit.Builder()
-            .baseUrl(com.arisman.nangdia.data.remote.ImdbApi.BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(json.asConverterFactory(contentType))
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideImdbService(@Named("ImdbRetrofit") retrofit: Retrofit): com.arisman.nangdia.data.remote.ImdbApi {
-        return retrofit.create(com.arisman.nangdia.data.remote.ImdbApi::class.java)
-    }
-
-    @Provides
-    @Singleton
     fun provideImageLoader(
         @ApplicationContext context: Context,
         okHttpClient: OkHttpClient

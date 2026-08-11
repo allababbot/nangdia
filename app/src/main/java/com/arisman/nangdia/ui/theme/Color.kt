@@ -24,7 +24,6 @@ val RatingHigh = Color(0xFF4DBD74)
 val RatingMedium = Color(0xFF9EB05B)
 val RatingLow = Color(0xFFD66A5F)
 val RatingNeutral = Color(0xFF78877F)
-val SeverityModerate = Color(0xFFBE8F4A)
 
 val DarkPrimary = BrandGreen
 val DarkOnPrimary = BrandInk

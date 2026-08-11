@@ -7,21 +7,6 @@ import org.junit.Test
 class SeasonSelectionTest {
 
     @Test
-    fun `canonicalMediaType converts tv to show`() {
-        assertEquals("show", canonicalMediaType("tv"))
-    }
-
-    @Test
-    fun `canonicalMediaType keeps existing show value`() {
-        assertEquals("show", canonicalMediaType("show"))
-    }
-
-    @Test
-    fun `canonicalMediaType leaves movie untouched`() {
-        assertEquals("movie", canonicalMediaType("movie"))
-    }
-
-    @Test
     fun `preferredInitialSeasonNumber skips specials and picks first regular season with episodes`() {
         val seasons = listOf(
             mediaSeason(seasonNumber = 0, episodeCount = 2),

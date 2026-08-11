@@ -4,7 +4,7 @@ data class MediaSearchResult(
     val id: Int,
     val title: String,
     val year: Int?,
-    val mediaType: String,
+    val mediaType: MediaKind = MediaKind.MOVIE,
     val imdbId: String?,
     val tmdbId: Int?,
     val traktId: Int?,

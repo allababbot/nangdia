@@ -11,7 +11,7 @@ data class MediaDetail(
     val runtimeMinutes: Int? = null,
     val score: Int? = null,
     val scoreAverage: Double? = null,
-    val mediaType: String = "movie",
+    val mediaType: MediaKind = MediaKind.MOVIE,
     val imdbId: String? = null,
     val tmdbId: Int? = null,
     val traktId: Int? = null,
@@ -35,17 +35,14 @@ data class MediaDetail(
     val country: String? = null,
     val status: String? = null,
     val voteCount: Int? = null,
-    val ratings: List<MediaRating> = emptyList(),
+    val ratings: List<DisplayRating> = emptyList(),
     val genres: List<String> = emptyList(),
     val streams: List<MediaStream> = emptyList(),
     val keywords: List<String> = emptyList(),
     val productionCompanies: List<String> = emptyList(),
     val ageRating: String? = null,
-    val awardWins: Int = 0,
-    val awardNominations: Int = 0,
     val recommendations: List<MediaSearchResult> = emptyList(),
     val cast: List<MediaCast> = emptyList(),
-    val parentalGuideCategories: List<ParentalGuideCategory> = emptyList(),
     val seasons: List<MediaSeason> = emptyList()
 )
 
@@ -70,21 +67,6 @@ data class MediaEpisode(
     val stillPath: String?,
     val voteAverage: Double?,
     val runtime: Int?
-)
-
-data class ParentalGuideCategory(
-    val category: String,
-    val severity: String,
-    val voteCount: Int,
-    val reviews: List<String>
-)
-
-data class MediaRating(
-    val source: String,
-    val value: Double?,
-    val score: Double?,
-    val votes: Int?,
-    val url: String?
 )
 
 data class MediaStream(

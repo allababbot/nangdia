@@ -22,7 +22,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.WatchlistMedia
 import com.arisman.nangdia.util.MediaPresentationUtil
-import com.arisman.nangdia.util.RatingFormatUtil
+import com.arisman.nangdia.util.ratingColor
 
 @Composable
 fun WatchlistScreen(
@@ -102,7 +102,7 @@ fun WatchlistScreen(
                     WatchlistItem(
                         media = media,
                         onClick = {
-                            onNavigateToDetail(media.mediaId, media.mediaType, media.provider)
+                            onNavigateToDetail(media.mediaId, media.mediaType.wire, media.provider.value)
                         },
                         onDelete = {
                             viewModel.removeFromWatchlist(media.id)
@@ -186,7 +186,7 @@ fun WatchlistItem(
                 }
                 media.score?.let { score ->
                     Spacer(modifier = Modifier.height(8.dp))
-                    val color = RatingFormatUtil.getRatingColor(score)
+                    val color = ratingColor(score)
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = color.copy(alpha = 0.14f),

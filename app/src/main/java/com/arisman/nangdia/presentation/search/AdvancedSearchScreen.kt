@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.presentation.search.components.MediaItem
 
@@ -147,13 +148,13 @@ fun FiltersView(viewModel: AdvancedSearchViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilterChip(
-                        selected = state.mediaType == "movie",
-                        onClick = { viewModel.onMediaTypeChange("movie") },
+                        selected = state.mediaType == MediaKind.MOVIE,
+                        onClick = { viewModel.onMediaTypeChange(MediaKind.MOVIE) },
                         label = { Text("Movies") }
                     )
                     FilterChip(
-                        selected = state.mediaType == "tv",
-                        onClick = { viewModel.onMediaTypeChange("tv") },
+                        selected = state.mediaType == MediaKind.SHOW,
+                        onClick = { viewModel.onMediaTypeChange(MediaKind.SHOW) },
                         label = { Text("TV Shows") }
                     )
                 }
@@ -191,7 +192,7 @@ fun FiltersView(viewModel: AdvancedSearchViewModel) {
                 title = "Genres",
                 subtitle = "Mix in one or more genres to narrow the pool."
             ) {
-                val genres = if (state.mediaType == "movie") movieGenres else tvGenres
+                val genres = if (state.mediaType == MediaKind.MOVIE) movieGenres else tvGenres
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)

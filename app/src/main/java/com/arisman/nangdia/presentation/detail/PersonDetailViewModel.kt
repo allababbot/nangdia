@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arisman.nangdia.domain.repository.MdbListRepository
+import com.arisman.nangdia.domain.repository.PersonRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.launchIn
@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PersonDetailViewModel @Inject constructor(
-    private val repository: MdbListRepository,
+    private val personRepository: PersonRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -28,7 +28,7 @@ class PersonDetailViewModel @Inject constructor(
     }
 
     private fun getPersonDetail(personId: Int) {
-        repository.getPersonDetail(personId).onEach { result ->
+        personRepository.getPersonDetail(personId).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = _state.value.copy(

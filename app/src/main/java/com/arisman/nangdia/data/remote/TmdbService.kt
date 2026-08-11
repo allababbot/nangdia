@@ -35,20 +35,6 @@ interface TmdbService {
         @Query("first_air_date_year") year: String? = null
     ): TmdbSearchResponse
 
-    @GET("movie/popular")
-    suspend fun getPopularMovies(
-        @Query("api_key") apiKey: String,
-        @Query("language") language: String = "en-US",
-        @Query("page") page: Int = 1
-    ): TmdbSearchResponse
-
-    @GET("tv/popular")
-    suspend fun getPopularTvShows(
-        @Query("api_key") apiKey: String,
-        @Query("language") language: String = "en-US",
-        @Query("page") page: Int = 1
-    ): TmdbSearchResponse
-
     @GET("movie/{movie_id}")
     suspend fun getMovieDetail(
         @Path("movie_id") movieId: Int,

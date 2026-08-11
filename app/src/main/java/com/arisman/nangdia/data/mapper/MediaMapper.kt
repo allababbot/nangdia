@@ -3,14 +3,17 @@ package com.arisman.nangdia.data.mapper
 import com.arisman.nangdia.data.remote.dto.GenreDto
 import com.arisman.nangdia.data.remote.dto.MdbListItem
 import com.arisman.nangdia.data.remote.dto.MediaDetailResponse
-import com.arisman.nangdia.data.remote.dto.Rating
+import com.arisman.nangdia.data.remote.dto.Rating as RatingDto
 import com.arisman.nangdia.data.remote.dto.SearchItem
 import com.arisman.nangdia.data.remote.dto.Stream
+import com.arisman.nangdia.data.remote.dto.TmdbDetailResponse
 import com.arisman.nangdia.data.remote.dto.TmdbSearchResultDto
+import com.arisman.nangdia.domain.model.DisplayRating
 import com.arisman.nangdia.domain.model.MediaDetail
-import com.arisman.nangdia.domain.model.MediaRating
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.domain.model.MediaStream
+import com.arisman.nangdia.domain.model.Rating
 import kotlinx.serialization.json.*
 
 fun SearchItem.toMediaSearchResult(): MediaSearchResult {
@@ -20,11 +23,11 @@ fun SearchItem.toMediaSearchResult(): MediaSearchResult {
         id = ids?.tmdbId ?: ids?.traktId ?: 0,
         title = title,
         year = year,
-        mediaType = type,
+        mediaType = MediaKind.fromWire(type),
         imdbId = ids?.imdbId,
         tmdbId = ids?.tmdbId,
         traktId = ids?.traktId,
-        score = score,
+        score = Rating.scoreFromMdbList(score, null, null, null),
         poster = formattedPoster,
         cast = credits?.cast?.take(2)?.map { it.name } ?: emptyList()
     )
@@ -38,40 +41,31 @@ fun MdbListItem.toMediaSearchResult(): MediaSearchResult {
         id = ids?.tmdb ?: ids?.trakt ?: id ?: 0,
         title = title,
         year = year ?: releaseYear,
-        mediaType = when (type ?: mediaType) {
-            "tv" -> "show"
-            else -> type ?: mediaType ?: "movie"
-        },
+        mediaType = MediaKind.fromWire(type ?: mediaType),
         imdbId = ids?.imdb ?: imdbId,
         tmdbId = ids?.tmdb,
         traktId = ids?.trakt,
-        score = score ?: scoreAverage?.toInt() ?: mdblistScore ?: (rating?.times(10))?.toInt(),
+        score = Rating.scoreFromMdbList(score, scoreAverage, rating, mdblistScore),
         poster = formattedPoster
     )
 }
 
-fun TmdbSearchResultDto.toMediaSearchResult(fallbackMediaType: String? = null): MediaSearchResult {
+fun TmdbSearchResultDto.toMediaSearchResult(fallbackMediaType: MediaKind? = null): MediaSearchResult {
     val formattedPoster = formatPosterUrl(posterPath)
     
     // Extract year from release_date or first_air_date
     val yearString = releaseDate?.take(4) ?: firstAirDate?.take(4)
     val yearInt = yearString?.toIntOrNull()
 
-    val mappedMediaType = when (mediaType ?: fallbackMediaType) {
-        "tv" -> "show"
-        "show" -> "show"
-        else -> fallbackMediaType ?: mediaType ?: "movie"
-    }
-
     return MediaSearchResult(
         id = id,
         title = title ?: name ?: "Unknown",
         year = yearInt,
-        mediaType = mappedMediaType,
+        mediaType = MediaKind.fromWire(mediaType ?: fallbackMediaType?.wire),
         imdbId = null, // Will be fetched later if needed
         tmdbId = id,
         traktId = null,
-        score = (voteAverage?.times(10))?.toInt(), // Convert 0-10 to 0-100
+        score = Rating.scoreFromTmdb(voteAverage),
         poster = formattedPoster
     )
 }
@@ -97,7 +91,7 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
         runtimeMinutes = runtime,
         score = score,
         scoreAverage = scoreAverage,
-        mediaType = type,
+        mediaType = MediaKind.fromWire(type),
         imdbId = ids?.imdb,
         tmdbId = ids?.tmdb,
         traktId = ids?.trakt,
@@ -116,7 +110,7 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
         rank = rank,
         seasonsCount = seasonsCount,
         episodesCount = episodesCount,
-        ratings = ratings.map { it.toMediaRating() },
+        ratings = ratings.map { it.toDisplayRating() },
         genres = genres.mapNotNull { it.name },
         streams = streams.map { it.toMediaStream() },
         keywords = keywords.mapNotNull { 
@@ -132,10 +126,42 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
         spokenLanguage = spokenLanguage,
         country = country,
         status = status,
-        awardWins = 0,
-        awardNominations = 0,
         recommendations = emptyList(),
         cast = emptyList() // Will be populated from TMDB
+    )
+}
+
+fun TmdbDetailResponse.toBootstrapMediaDetail(kind: MediaKind): MediaDetail {
+    return MediaDetail(
+        title = title ?: name ?: "Unknown",
+        year = releaseDate?.take(4)?.toIntOrNull() ?: firstAirDate?.take(4)?.toIntOrNull(),
+        description = overview,
+        mediaType = kind,
+        tmdbId = id,
+        poster = if (posterPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/w500$posterPath",
+        backdrop = if (backdropPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/original$backdropPath",
+        genres = genres.mapNotNull { it.name },
+        status = status,
+        popularity = popularity ?: 0.0,
+        scoreAverage = voteAverage ?: 0.0,
+        voteCount = voteCount ?: 0,
+        imdbId = imdbId
+    )
+}
+
+fun applyTmdbEnrichment(base: MediaDetail, tmdbData: TmdbDetailResponse): MediaDetail {
+    val genres = if (base.genres.isEmpty()) tmdbData.genres.mapNotNull { it.name } else base.genres
+    val cast = tmdbData.credits?.cast?.take(15)?.map { it.toMediaCast() } ?: emptyList()
+    val recommendations = tmdbData.recommendations?.results?.map { it.toMediaSearchResult() } ?: emptyList()
+    return base.copy(
+        tmdbId = tmdbData.id ?: base.tmdbId,
+        title = base.title.ifEmpty { tmdbData.name ?: tmdbData.title ?: base.title },
+        description = base.description.takeIf { !it.isNullOrEmpty() } ?: tmdbData.overview,
+        cast = cast,
+        recommendations = recommendations,
+        popularity = if (base.popularity == null || base.popularity == 0.0) tmdbData.popularity else base.popularity,
+        seasons = tmdbData.seasons.map { it.toMediaSeason() },
+        genres = genres
     )
 }
 
@@ -168,7 +194,7 @@ fun com.arisman.nangdia.data.remote.dto.PersonCastCreditDto.toPersonCastCredit()
     return com.arisman.nangdia.domain.model.PersonCastCredit(
         id = id,
         title = title ?: name ?: "Unknown",
-        mediaType = mediaType ?: "movie",
+        mediaType = MediaKind.fromWire(mediaType ?: "movie"),
         character = character,
         posterPath = if (posterPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/w342$posterPath",
         rating = voteAverage,
@@ -192,8 +218,8 @@ private fun formatPosterUrl(poster: String?): String? {
     return "https://image.tmdb.org/t/p/w500$path"
 }
 
-fun Rating.toMediaRating(): MediaRating {
-    return MediaRating(
+fun RatingDto.toDisplayRating(): DisplayRating {
+    return Rating.fromRaw(
         source = source,
         value = value,
         score = score,

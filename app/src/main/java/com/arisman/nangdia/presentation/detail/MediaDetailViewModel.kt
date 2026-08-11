@@ -5,10 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.WatchlistMedia
+import com.arisman.nangdia.domain.repository.DetailRepository
+import com.arisman.nangdia.domain.repository.SeasonRepository
 import com.arisman.nangdia.domain.repository.WatchlistRepository
-import com.arisman.nangdia.domain.use_case.GetMediaDetailUseCase
-import com.arisman.nangdia.domain.use_case.GetTvSeasonDetailUseCase
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.launchIn
@@ -18,8 +20,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MediaDetailViewModel @Inject constructor(
-    private val getMediaDetailUseCase: GetMediaDetailUseCase,
-    private val getTvSeasonDetailUseCase: GetTvSeasonDetailUseCase,
+    private val detailRepository: DetailRepository,
+    private val seasonRepository: SeasonRepository,
     private val watchlistRepository: WatchlistRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -30,35 +32,35 @@ class MediaDetailViewModel @Inject constructor(
     private val _isBookmarked = mutableStateOf(false)
     val isBookmarked: State<Boolean> = _isBookmarked
 
-    private var currentMediaId: String? = null
-    private var currentMediaType: String? = null
-    private var currentProvider: String? = null
+    private var currentIdentity: MediaIdentity? = null
 
     init {
-        currentMediaId = savedStateHandle.get<String>("mediaId")
-        currentMediaType = savedStateHandle.get<String>("mediaType") ?: "movie"
-        currentProvider = savedStateHandle.get<String>("provider") ?: "imdb"
-        
-        if (currentMediaId != null) {
+        val mediaId = savedStateHandle.get<String>("mediaId")
+        val mediaType = savedStateHandle.get<String>("mediaType") ?: "movie"
+        val provider = savedStateHandle.get<String>("provider") ?: "imdb"
+        currentIdentity = mediaId?.let { MediaIdentity.fromRouteArgs(it, mediaType, provider) }
+
+        currentIdentity?.let { identity ->
             _state.value = _state.value.copy(
-                mediaId = currentMediaId,
-                provider = currentProvider
+                mediaId = identity.id,
+                provider = identity.provider.value
             )
-            getMediaDetail(currentMediaId!!, currentMediaType!!, currentProvider!!)
-            checkIfBookmarked()
+            getMediaDetail(identity)
+            checkIfBookmarked(identity)
         }
     }
 
-    private fun checkIfBookmarked() {
-        val id = "${currentProvider}_${currentMediaId}"
+    private fun checkIfBookmarked(identity: MediaIdentity) {
+        val id = identity.watchlistId()
         viewModelScope.launch {
             _isBookmarked.value = watchlistRepository.getWatchlistById(id) != null
         }
     }
 
     fun toggleWatchlist() {
+        val identity = currentIdentity ?: return
         viewModelScope.launch {
-            val id = "${currentProvider}_${currentMediaId}"
+            val id = identity.watchlistId()
             if (_isBookmarked.value) {
                 watchlistRepository.removeFromWatchlist(id)
                 _isBookmarked.value = false
@@ -67,11 +69,11 @@ class MediaDetailViewModel @Inject constructor(
                     watchlistRepository.addToWatchlist(
                         WatchlistMedia(
                             id = id,
-                            mediaId = currentMediaId ?: "",
+                            mediaId = identity.id,
                             title = detail.title,
                             poster = detail.poster,
                             mediaType = detail.mediaType,
-                            provider = currentProvider ?: "imdb",
+                            provider = identity.provider,
                             year = detail.year,
                             score = detail.score,
                             released = detail.released,
@@ -84,8 +86,8 @@ class MediaDetailViewModel @Inject constructor(
         }
     }
 
-    private fun getMediaDetail(id: String, mediaType: String, provider: String) {
-        getMediaDetailUseCase(id, mediaType, provider).onEach { result ->
+    private fun getMediaDetail(identity: MediaIdentity) {
+        detailRepository.getMediaDetail(identity).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = _state.value.copy(
@@ -94,7 +96,7 @@ class MediaDetailViewModel @Inject constructor(
                     )
                     
                     // If it's a TV show, fetch the first season details
-                    if (mediaType == "show" || mediaType == "tv") {
+                    if (result.data?.mediaType == MediaKind.SHOW) {
                         val tmdbId = result.data?.tmdbId
                         if (tmdbId != null) {
                             val firstSeasonNumber = preferredInitialSeasonNumber(result.data?.seasons.orEmpty())
@@ -118,7 +120,7 @@ class MediaDetailViewModel @Inject constructor(
     }
 
     private fun getTvSeasonDetail(tvId: Int, seasonNumber: Int) {
-        getTvSeasonDetailUseCase(tvId, seasonNumber).onEach { result ->
+        seasonRepository.getTvSeasonDetail(tvId, seasonNumber).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = _state.value.copy(

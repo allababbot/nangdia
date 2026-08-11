@@ -4,7 +4,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arisman.nangdia.domain.repository.MdbListRepository
+import com.arisman.nangdia.domain.repository.ListsRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.launchIn
@@ -13,7 +13,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ListsViewModel @Inject constructor(
-    private val repository: MdbListRepository
+    private val listsRepository: ListsRepository
 ) : ViewModel() {
 
     private val _state = mutableStateOf(ListsState())
@@ -40,7 +40,7 @@ class ListsViewModel @Inject constructor(
     }
 
     private fun getDiscoverLists() {
-        repository.getDiscoverLists().onEach { result ->
+        listsRepository.getDiscoverLists().onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = _state.value.copy(
@@ -65,7 +65,7 @@ class ListsViewModel @Inject constructor(
     }
 
     private fun getListItems(username: String, slug: String) {
-        repository.getMdbList(username, slug).onEach { result ->
+        listsRepository.getMdbList(username, slug).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = _state.value.copy(

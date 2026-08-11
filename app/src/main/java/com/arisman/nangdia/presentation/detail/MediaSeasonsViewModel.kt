@@ -7,8 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arisman.nangdia.domain.model.MediaDetail
 import com.arisman.nangdia.domain.model.MediaEpisode
-import com.arisman.nangdia.domain.use_case.GetMediaDetailUseCase
-import com.arisman.nangdia.domain.use_case.GetTvSeasonDetailUseCase
+import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.repository.DetailRepository
+import com.arisman.nangdia.domain.repository.SeasonRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.launchIn
@@ -27,41 +28,41 @@ data class MediaSeasonsState(
 
 @HiltViewModel
 class MediaSeasonsViewModel @Inject constructor(
-    private val getMediaDetailUseCase: GetMediaDetailUseCase,
-    private val getTvSeasonDetailUseCase: GetTvSeasonDetailUseCase,
+    private val detailRepository: DetailRepository,
+    private val seasonRepository: SeasonRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _state = mutableStateOf(MediaSeasonsState())
     val state: State<MediaSeasonsState> = _state
 
-    private var currentMediaId: String? = null
-    private var currentMediaType: String? = null
-    private var currentProvider: String? = null
+    private var currentIdentity: MediaIdentity? = null
 
     init {
-        currentMediaId = savedStateHandle.get<String>("mediaId")
-        currentMediaType = savedStateHandle.get<String>("mediaType")
-        currentProvider = savedStateHandle.get<String>("provider")
+        val mediaId = savedStateHandle.get<String>("mediaId")
+        val mediaType = savedStateHandle.get<String>("mediaType")
+        val provider = savedStateHandle.get<String>("provider")
+        currentIdentity = if (mediaId != null && mediaType != null && provider != null) {
+            MediaIdentity.fromRouteArgs(mediaId, mediaType, provider)
+        } else {
+            null
+        }
 
-        Log.d("MediaSeasonsVM", "Init called with mediaId: $currentMediaId, mediaType: $currentMediaType, provider: $currentProvider")
+        Log.d("MediaSeasonsVM", "Init called with mediaId: $mediaId, mediaType: $mediaType, provider: $provider")
 
-        val id = currentMediaId
-        val type = currentMediaType
-        val provider = currentProvider
+        val identity = currentIdentity
 
-        if (id != null && type != null && provider != null) {
-            getMediaDetail(id, type, provider)
+        if (identity != null) {
+            getMediaDetail(identity)
         } else {
             Log.e("MediaSeasonsVM", "Required parameters missing from SavedStateHandle")
             _state.value = _state.value.copy(error = "Required parameters missing")
         }
     }
 
-    private fun getMediaDetail(id: String, mediaType: String, provider: String) {
-        Log.d("MediaSeasonsVM", "getMediaDetail called for $id ($mediaType) using $provider")
-        android.util.Log.d("MediaSeasonsViewModel", "Fetching detail for ID: $id, Type: $mediaType, Provider: $provider")
-        getMediaDetailUseCase(id, mediaType, provider).onEach { result ->
+    private fun getMediaDetail(identity: MediaIdentity) {
+        Log.d("MediaSeasonsVM", "getMediaDetail called for ${identity.id} (${identity.kind.wire}) using ${identity.provider.value}")
+        detailRepository.getMediaDetail(identity).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     val detail = result.data
@@ -103,7 +104,7 @@ class MediaSeasonsViewModel @Inject constructor(
     }
 
     fun getTvSeasonDetail(tvId: Int, seasonNumber: Int) {
-        getTvSeasonDetailUseCase(tvId, seasonNumber).onEach { result ->
+        seasonRepository.getTvSeasonDetail(tvId, seasonNumber).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = _state.value.copy(

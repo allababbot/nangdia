@@ -41,13 +41,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.arisman.nangdia.domain.model.DisplayRating
 import com.arisman.nangdia.domain.model.MediaDetail
-import com.arisman.nangdia.domain.model.MediaRating
+import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.model.MediaKind
+import com.arisman.nangdia.domain.model.MediaProvider
 import com.arisman.nangdia.domain.model.MediaStream
 import com.arisman.nangdia.domain.model.MediaCast
+import com.arisman.nangdia.domain.model.Rating
 import com.arisman.nangdia.util.MediaPresentationUtil
 import com.arisman.nangdia.util.NumberFormatUtil
-import com.arisman.nangdia.util.RatingFormatUtil
+import com.arisman.nangdia.util.ratingColor
 import com.arisman.nangdia.ui.theme.BrandInk
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,7 +65,7 @@ fun MediaDetailScreen(
 ) {
     val state = viewModel.state.value
     val isBookmarked by viewModel.isBookmarked
-    var selectedRating by remember { mutableStateOf<MediaRating?>(null) }
+    var selectedRating by remember { mutableStateOf<DisplayRating?>(null) }
     var menuExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -142,7 +146,7 @@ fun MediaDetailScreen(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 val metaList = mutableListOf<String>()
                                 detail.year?.let { metaList.add(it.toString()) }
-                                if (detail.mediaType == "show") {
+                                if (detail.mediaType == MediaKind.SHOW) {
                                     if (detail.seasonsCount != null && detail.seasonsCount > 0) metaList.add("${detail.seasonsCount} Seasons")
                                     if (detail.episodesCount != null && detail.episodesCount > 0) metaList.add("${detail.episodesCount} Episodes")
                                 } else {
@@ -189,39 +193,6 @@ fun MediaDetailScreen(
                                     }
                                 }
 
-                                // Awards Badge
-                                if (detail.awardWins > 0 || detail.awardNominations > 0) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                                        shape = RoundedCornerShape(10.dp),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                                        )
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "🏆",
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text(
-                                                text = buildString {
-                                                    if (detail.awardWins > 0) append("${detail.awardWins} Wins")
-                                                    if (detail.awardWins > 0 && detail.awardNominations > 0) append(" & ")
-                                                    if (detail.awardNominations > 0) append("${detail.awardNominations} Nominations")
-                                                },
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                    }
-                                }
                             }
                         }
                         }
@@ -240,22 +211,7 @@ fun MediaDetailScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
                                 ) {
-                                    val sortedRatings = detail.ratings.sortedBy { rating ->
-                                        val sourceName = rating.source.lowercase().replace(" ", "")
-                                        when {
-                                            sourceName == "imdb" -> 1
-                                            sourceName == "rotten" || sourceName == "tomatoes" || sourceName == "rottentomatoes" || sourceName == "rt" -> 2
-                                            sourceName == "popcorn" || sourceName == "tomatoesaudience" || sourceName == "rottentomatoesaudience" -> 3
-                                            sourceName.contains("metacriticuser") -> 4
-                                            sourceName.contains("metacritic") -> 5
-                                            sourceName == "tmdb" || sourceName == "themoviedb" -> 6
-                                            sourceName == "trakt" || sourceName == "trakttv" -> 7
-                                            sourceName == "letterboxd" -> 8
-                                            sourceName == "rogerebert" -> 9
-                                            sourceName == "myanimelist" || sourceName == "mal" -> 10
-                                            else -> 99
-                                        }
-                                    }
+                                    val sortedRatings = detail.ratings.sortedBy { it.order }
                                     items(sortedRatings) { rating ->
                                         RatingChip(
                                             rating = rating,
@@ -285,7 +241,7 @@ fun MediaDetailScreen(
                         Spacer(modifier = Modifier.height(24.dp))
 
                         // TV Series Seasons Navigation
-                        if (detail.mediaType == "show" || detail.mediaType == "tv") {
+                        if (detail.mediaType == MediaKind.SHOW) {
                             Button(
                                 onClick = {
                                     val detail = state.mediaDetail
@@ -294,19 +250,16 @@ fun MediaDetailScreen(
                                         ?: state.mediaId
                                         ?: "-"
 
-                                    val safeType = canonicalMediaType(
-                                        detail?.mediaType?.takeIf { it.isNotEmpty() }
-                                            ?: state.mediaDetail?.mediaType
-                                            ?: "show"
-                                    )
-                                    val safeProvider = if (detail?.imdbId != null) "imdb"
-                                        else if (detail?.tmdbId != null) "tmdb"
-                                        else state.provider
-                                        ?: "imdb"
+                                    val safeKind = detail?.mediaType ?: MediaKind.SHOW
+                                    val safeProvider = when {
+                                        detail?.imdbId != null -> MediaProvider.IMDB.value
+                                        detail?.tmdbId != null -> MediaProvider.TMDB.value
+                                        else -> state.provider ?: MediaProvider.IMDB.value
+                                    }
 
                                     onNavigateToSeasons(
                                         Uri.encode(safeId),
-                                        Uri.encode(safeType),
+                                        Uri.encode(safeKind.wire),
                                         Uri.encode(safeProvider)
                                     )
                                 },
@@ -361,7 +314,7 @@ fun MediaDetailScreen(
                         }
 
                         // Information Section
-                        val isMovie = detail.mediaType != "show" && detail.mediaType != "tv"
+                        val isMovie = detail.mediaType == MediaKind.MOVIE
                         val hasReleaseInfo = detail.released != null || detail.releasedDigital != null
                         val hasStats = (detail.budget != null && detail.budget > 0) || (detail.revenue != null && detail.revenue > 0) || detail.popularity != null || detail.rank != null
                         val hasBasics = detail.language != null || detail.country != null || detail.status != null
@@ -475,76 +428,6 @@ fun MediaDetailScreen(
                             Spacer(modifier = Modifier.height(24.dp))
                         }
 
-                        // Parental Guide Section — placed last
-                                                SectionHeader(
-                                                    title = "Parental Guide",
-                                                    subtitle = "A clearer summary of category severity at a glance."
-                                                )
-                                                Spacer(modifier = Modifier.height(10.dp))
-                                                PanelSurface {
-                                                    if (detail.parentalGuideCategories.isEmpty()) {
-                                                        Text(
-                                                            text = "Tidak tersedia",
-                                                            style = MaterialTheme.typography.bodyMedium,
-                                                            modifier = Modifier.padding(16.dp),
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                    } else {
-                                                        Column(
-                                                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                                                            modifier = Modifier
-                                                                .fillMaxWidth()
-                                                                .padding(16.dp)
-                                                        ) {
-                                                            detail.parentalGuideCategories.forEach { pgCategory ->
-                                                                val severityColor = RatingFormatUtil.getSeverityColor(pgCategory.severity)
-                                                                Surface(
-                                                                    shape = RoundedCornerShape(16.dp),
-                                                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
-                                                                    border = BorderStroke(
-                                                                        1.dp,
-                                                                        MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)
-                                                                    )
-                                                                ) {
-                                                                    Row(
-                                                                        modifier = Modifier
-                                                                            .fillMaxWidth()
-                                                                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                                                                        verticalAlignment = Alignment.CenterVertically
-                                                                    ) {
-                                                                        Surface(
-                                                                            shape = RoundedCornerShape(999.dp),
-                                                                            color = severityColor.copy(alpha = 0.16f),
-                                                                            border = BorderStroke(1.dp, severityColor.copy(alpha = 0.35f)),
-                                                                            modifier = Modifier.size(12.dp)
-                                                                        ) {}
-                                                                        Spacer(modifier = Modifier.width(12.dp))
-                                                                        Text(
-                                                                            text = pgCategory.category
-                                                                                .replace("_", " ")
-                                                                                .lowercase()
-                                                                                .replaceFirstChar { it.uppercaseChar() },
-                                                                            style = MaterialTheme.typography.bodyMedium,
-                                                                            fontWeight = FontWeight.Medium,
-                                                                            modifier = Modifier.weight(1f)
-                                                                        )
-                                                                        Text(
-                                                                            text = pgCategory.severity
-                                                                                .lowercase()
-                                                                                .replaceFirstChar { it.uppercaseChar() },
-                                                                            style = MaterialTheme.typography.labelMedium,
-                                                                            color = severityColor,
-                                                                            fontWeight = FontWeight.Bold
-                                                                        )
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                                Spacer(modifier = Modifier.height(24.dp))
-
-
                         // Recommendations Section
                         if (detail.recommendations.isNotEmpty()) {
                             SectionHeader(
@@ -561,9 +444,8 @@ fun MediaDetailScreen(
                                         RecommendationItem(
                                             recommendation = recommendation,
                                             onClick = {
-                                                val id = recommendation.imdbId ?: recommendation.tmdbId?.toString() ?: recommendation.id.toString()
-                                                val provider = if (recommendation.imdbId != null) "imdb" else "tmdb"
-                                                onNavigateToDetail(id, recommendation.mediaType, provider)
+                                                val identity = MediaIdentity.forResult(recommendation)
+                                                onNavigateToDetail(identity.id, identity.kind.wire, identity.provider.value)
                                             }
                                         )
                                     }
@@ -675,7 +557,7 @@ fun MediaDetailScreen(
                             DropdownMenuItem(
                                 text = { Text("Open in MDBList") },
                                 onClick = {
-                                    val mediaBase = if (detail.mediaType == "show") "show" else "movie"
+                                    val mediaBase = if (detail.mediaType == MediaKind.SHOW) "show" else "movie"
                                     val url = if (detail.mdblistId != null)
                                         "https://mdblist.com/$mediaBase/${detail.mdblistId}"
                                     else
@@ -690,7 +572,7 @@ fun MediaDetailScreen(
                             DropdownMenuItem(
                                 text = { Text("Open in Rotten Tomatoes") },
                                 onClick = {
-                                    val mediaBase = if (detail.mediaType == "show") "tv" else "m"
+                                    val mediaBase = if (detail.mediaType == MediaKind.SHOW) "tv" else "m"
                                     val url = "https://www.rottentomatoes.com/$mediaBase/${detail.rtSlug}"
                                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                                     context.startActivity(intent)
@@ -775,11 +657,10 @@ fun InfoRow(label: String, value: String) {
 
 @Composable
 fun RatingChip(
-    rating: MediaRating,
+    rating: DisplayRating,
     onClick: () -> Unit
 ) {
-    val score = RatingFormatUtil.getNormalizedScore(rating)
-    val color = RatingFormatUtil.getRatingColor(score)
+    val color = ratingColor(rating.tone)
 
     Card(
         onClick = onClick,
@@ -795,14 +676,14 @@ fun RatingChip(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = RatingFormatUtil.shortenSourceName(rating.source).uppercase(),
+                text = rating.shortName.uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = BrandInk,
                 maxLines = 1
             )
             Text(
-                text = score?.let { "$it%" } ?: "-",
+                text = rating.score?.let { "$it%" } ?: "-",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
                 color = BrandInk
@@ -813,15 +694,14 @@ fun RatingChip(
 
 @Composable
 fun RatingDetailDialog(
-    rating: MediaRating,
+    rating: DisplayRating,
     detail: MediaDetail,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val normalizedScore = RatingFormatUtil.getNormalizedScore(rating)
-    val color = RatingFormatUtil.getRatingColor(normalizedScore)
-    val formattedRating = RatingFormatUtil.getFormattedRating(rating)
-    val sourceUrl = RatingFormatUtil.getSourceUrl(rating, detail)
+    val color = ratingColor(rating.tone)
+    val formattedRating = rating.label
+    val sourceUrl = Rating.sourceUrl(rating, detail)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -845,7 +725,7 @@ fun RatingDetailDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = normalizedScore?.let { "$it%" } ?: "-",
+                        text = rating.score?.let { "$it%" } ?: "-",
                         color = BrandInk,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.ExtraBold
@@ -941,11 +821,11 @@ fun RecommendationItem(
                     contentScale = ContentScale.Crop
                 )
                 recommendation.score?.let { score ->
-                    val ratingColor = RatingFormatUtil.getRatingColor(score)
+                    val color = ratingColor(score)
                     Surface(
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f),
                         shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(1.dp, ratingColor.copy(alpha = 0.22f)),
+                        border = BorderStroke(1.dp, color.copy(alpha = 0.22f)),
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(10.dp)
@@ -955,7 +835,7 @@ fun RecommendationItem(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = ratingColor
+                            color = color
                         )
                     }
                 }

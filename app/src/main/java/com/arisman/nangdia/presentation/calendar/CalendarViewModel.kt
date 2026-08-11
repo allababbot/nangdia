@@ -12,6 +12,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
+import com.arisman.nangdia.domain.model.MediaProvider
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import kotlinx.coroutines.flow.catch
 
@@ -64,9 +65,9 @@ class CalendarViewModel @Inject constructor(
                             poster = media.poster,
                             mediaType = media.mediaType,
                             year = media.year,
-                            imdbId = if (media.provider == "imdb") media.mediaId else null,
-                            tmdbId = if (media.provider == "tmdb") media.mediaId.toIntOrNull() else null,
-                            traktId = if (media.provider == "trakt") media.mediaId.toIntOrNull() else null,
+                            imdbId = if (media.provider == MediaProvider.IMDB) media.mediaId else null,
+                            tmdbId = if (media.provider == MediaProvider.TMDB) media.mediaId.toIntOrNull() else null,
+                            traktId = if (media.provider == MediaProvider.TRAKT) media.mediaId.toIntOrNull() else null,
                             score = media.score
                         )
                     }.distinctBy { it.imdbId ?: it.tmdbId?.toString() ?: it.id.toString() } 
