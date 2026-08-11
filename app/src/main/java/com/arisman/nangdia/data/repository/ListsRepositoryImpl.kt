@@ -14,16 +14,6 @@ class ListsRepositoryImpl @Inject constructor(
     private val mdbApi: MdbListService
 ) : ListsRepository {
 
-    override fun getPopularMovies(): Flow<Resource<List<MediaSearchResult>>> = flowResource {
-        mdbApi.getListItems(username = "snoak", slug = "todays-most-popular-movies")
-            .movies.map { it.toMediaSearchResult() }
-    }
-
-    override fun getPopularTvShows(): Flow<Resource<List<MediaSearchResult>>> = flowResource {
-        mdbApi.getListItems(username = "snoak", slug = "trakt-s-trending-shows")
-            .shows.map { it.toMediaSearchResult() }
-    }
-
     override fun getDiscoverLists(): Flow<Resource<List<MdbListMetadata>>> = flowResource {
         mdbApi.getTopLists(limit = 20).map { it.toMdbListMetadata() }
     }

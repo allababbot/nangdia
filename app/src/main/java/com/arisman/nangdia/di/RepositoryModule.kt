@@ -1,6 +1,7 @@
 package com.arisman.nangdia.di
 
 import com.arisman.nangdia.data.repository.DetailRepositoryImpl
+import com.arisman.nangdia.data.repository.HomeFeedRepositoryImpl
 import com.arisman.nangdia.data.repository.ListsRepositoryImpl
 import com.arisman.nangdia.data.repository.PersonRepositoryImpl
 import com.arisman.nangdia.data.repository.SearchRepositoryImpl
@@ -8,6 +9,7 @@ import com.arisman.nangdia.data.repository.SeasonRepositoryImpl
 import com.arisman.nangdia.data.repository.WatchlistRepositoryImpl
 import com.arisman.nangdia.data.repository.SettingsRepositoryImpl
 import com.arisman.nangdia.domain.repository.DetailRepository
+import com.arisman.nangdia.domain.repository.HomeFeedRepository
 import com.arisman.nangdia.domain.repository.ListsRepository
 import com.arisman.nangdia.domain.repository.PersonRepository
 import com.arisman.nangdia.domain.repository.SearchRepository
@@ -35,6 +37,12 @@ abstract class RepositoryModule {
     abstract fun bindListsRepository(
         listsRepositoryImpl: ListsRepositoryImpl
     ): ListsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHomeFeedRepository(
+        homeFeedRepositoryImpl: HomeFeedRepositoryImpl
+    ): HomeFeedRepository
 
     @Binds
     @Singleton

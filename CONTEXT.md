@@ -24,6 +24,10 @@ _Avoid_: score (raw value), rating source, RatingFormatUtil
 A locally stored list of titles the user has bookmarked.
 _Avoid_: bookmark list, favorites
 
+**Home feed**:
+The curated rows on the entry screen, backed by specific MDBList lists (movie and show) whose slugs and limits the `HomeFeedRepository` owns. Best-effort: one failing row doesn't kill the other.
+_Avoid_: popular, trending
+
 **MDBList**:
 The primary catalog API (`api.mdblist.com`) that provides title metadata, curated lists, and search.
 _Avoid_: the list API, mdblist metadata
