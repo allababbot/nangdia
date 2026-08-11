@@ -4,6 +4,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.domain.repository.MdbListRepository
 import com.arisman.nangdia.util.Resource
@@ -36,7 +38,7 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun onTypeChange(type: String?) {
+    fun onTypeChange(type: MediaKind?) {
         _state.value = _state.value.copy(selectedType = type)
         if (_state.value.query.isNotBlank()) {
             searchMedia(_state.value.query, type, _state.value.selectedYear)
@@ -54,7 +56,7 @@ class SearchViewModel @Inject constructor(
         _state.value = _state.value.copy(isFiltersVisible = !_state.value.isFiltersVisible)
     }
 
-    private fun searchMedia(query: String, type: String? = null, year: String? = null) {
+    private fun searchMedia(query: String, type: MediaKind? = null, year: String? = null) {
         repository.searchMedia(query, type, year).onEach { result ->
             when (result) {
                 is Resource.Success -> {
@@ -83,7 +85,7 @@ class SearchViewModel @Inject constructor(
     private fun fetchCastForResults(medias: List<MediaSearchResult>) {
         medias.forEach { media ->
             viewModelScope.launch {
-                repository.getMediaDetail(media.id.toString(), media.mediaType, "tmdb")
+                repository.getMediaDetail(MediaIdentity.forResult(media))
                     .onEach { result ->
                         if (result is Resource.Success) {
                             val castNames = result.data?.cast?.take(5)?.map { it.name } ?: emptyList()

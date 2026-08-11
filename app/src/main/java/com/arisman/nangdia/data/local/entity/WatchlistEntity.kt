@@ -2,6 +2,8 @@ package com.arisman.nangdia.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.arisman.nangdia.domain.model.MediaKind
+import com.arisman.nangdia.domain.model.MediaProvider
 import com.arisman.nangdia.domain.model.WatchlistMedia
 
 @Entity(tableName = "watchlist")
@@ -24,8 +26,8 @@ data class WatchlistEntity(
             mediaId = mediaId,
             title = title,
             poster = poster,
-            mediaType = mediaType,
-            provider = provider,
+            mediaType = MediaKind.fromWire(mediaType),
+            provider = MediaProvider.fromValue(provider),
             year = year,
             score = score,
             released = released,
@@ -41,8 +43,8 @@ data class WatchlistEntity(
                 mediaId = media.mediaId,
                 title = media.title,
                 poster = media.poster,
-                mediaType = media.mediaType,
-                provider = media.provider,
+                mediaType = media.mediaType.wire,
+                provider = media.provider.value,
                 year = media.year,
                 score = media.score,
                 released = media.released,

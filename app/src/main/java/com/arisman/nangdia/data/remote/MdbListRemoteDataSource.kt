@@ -4,7 +4,6 @@ import com.arisman.nangdia.data.remote.dto.MdbListListResponse
 import com.arisman.nangdia.data.remote.dto.MediaDetailResponse
 import com.arisman.nangdia.data.remote.dto.SearchResponse
 import com.arisman.nangdia.data.remote.dto.TmdbSearchResponse
-import com.arisman.nangdia.presentation.detail.canonicalMediaType
 import com.arisman.nangdia.util.Resource
 import com.arisman.nangdia.BuildConfig
 import javax.inject.Inject
@@ -76,7 +75,7 @@ class MdbListRemoteDataSource @Inject constructor(
         return try {
             val response = mdbApi.getMediaDetails(
                 mediaProvider = provider,
-                mediaType = canonicalMediaType(mediaType),
+                mediaType = mediaType,
                 mediaId = id
             )
             Resource.Success(response)

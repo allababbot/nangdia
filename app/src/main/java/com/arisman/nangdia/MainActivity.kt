@@ -37,6 +37,7 @@ import com.arisman.nangdia.presentation.detail.MediaDetailScreen
 import com.arisman.nangdia.presentation.detail.PersonDetailScreen
 import com.arisman.nangdia.presentation.detail.MediaSeasonsScreen
 import com.arisman.nangdia.presentation.settings.SettingsScreen
+import com.arisman.nangdia.domain.model.MediaIdentity
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.ui.theme.PilemTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -152,35 +153,21 @@ class MainActivity : ComponentActivity() {
                             composable("home") {
                                 HomeScreen(
                                     onNavigateToDetail = { media ->
-                                        val mediaId = media.imdbId ?: media.tmdbId?.toString() ?: media.id.toString()
-                                        val provider = if (media.imdbId != null) "imdb" else "tmdb"
-                                        navController.navigate("detail/$mediaId/${media.mediaType}/$provider")
+                                        navController.navigate(MediaIdentity.forResult(media).toRoute())
                                     }
                                 )
                             }
                             composable("lists") {
                                 ListsScreen(
                                     onNavigateToDetail = { media ->
-                                        val mediaId = media.imdbId ?: media.tmdbId?.toString() ?: media.traktId?.toString() ?: media.id.toString()
-                                        val provider = when {
-                                            media.imdbId != null -> "imdb"
-                                            media.traktId != null -> "trakt"
-                                            else -> "tmdb"
-                                        }
-                                        navController.navigate("detail/$mediaId/${media.mediaType}/$provider")
+                                        navController.navigate(MediaIdentity.forResult(media).toRoute())
                                     }
                                 )
                             }
                             composable("search") {
                                 SearchScreen(
                                     onNavigateToDetail = { media ->
-                                        val mediaId = media.imdbId ?: media.tmdbId?.toString() ?: media.traktId?.toString() ?: media.id.toString()
-                                        val provider = when {
-                                            media.imdbId != null -> "imdb"
-                                            media.traktId != null -> "trakt"
-                                            else -> "tmdb"
-                                        }
-                                        navController.navigate("detail/$mediaId/${media.mediaType}/$provider")
+                                        navController.navigate(MediaIdentity.forResult(media).toRoute())
                                     },
                                     onNavigateToAdvancedSearch = {
                                         navController.navigate("advanced_search")
@@ -191,9 +178,7 @@ class MainActivity : ComponentActivity() {
                                 AdvancedSearchScreen(
                                     onNavigateBack = { navController.popBackStack() },
                                     onNavigateToDetail = { media ->
-                                        val mediaId = media.imdbId ?: media.tmdbId?.toString() ?: media.id.toString()
-                                        val provider = if (media.imdbId != null) "imdb" else "tmdb"
-                                        navController.navigate("detail/$mediaId/${media.mediaType}/$provider")
+                                        navController.navigate(MediaIdentity.forResult(media).toRoute())
                                     }
                                 )
                             }
@@ -208,9 +193,7 @@ class MainActivity : ComponentActivity() {
                                 CalendarScreen(
                                     onNavigateBack = { navController.popBackStack() },
                                     onNavigateToDetail = { media ->
-                                        val mediaId = media.imdbId ?: media.tmdbId?.toString() ?: media.id.toString()
-                                        val provider = if (media.imdbId != null) "imdb" else "tmdb"
-                                        navController.navigate("detail/$mediaId/${media.mediaType}/$provider")
+                                        navController.navigate(MediaIdentity.forResult(media).toRoute())
                                     }
                                 )
                             }
@@ -224,13 +207,13 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 MediaDetailScreen(
                                     onNavigateToDetail = { id, type, provider ->
-                                        navController.navigate("detail/$id/$type/$provider")
+                                        navController.navigate(MediaIdentity.fromRouteArgs(id, type, provider).toRoute())
                                     },
                                     onNavigateToPerson = { personId ->
                                         navController.navigate("person/$personId")
                                     },
-                                    onNavigateToSeasons = { id, type, season ->
-                                        navController.navigate("media_seasons/$id/$type/$season")
+                                    onNavigateToSeasons = { id, type, provider ->
+                                        navController.navigate(MediaIdentity.fromRouteArgs(id, type, provider).toSeasonsRoute())
                                     },
                                     onNavigateBack = { navController.popBackStack() }
                                 )
@@ -243,7 +226,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 PersonDetailScreen(
                                     onNavigateToDetail = { id, type, provider ->
-                                        navController.navigate("detail/$id/$type/$provider")
+                                        navController.navigate(MediaIdentity.fromRouteArgs(id, type, provider).toRoute())
                                     },
                                     onNavigateBack = { navController.popBackStack() }
                                 )

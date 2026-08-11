@@ -43,6 +43,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.DisplayRating
 import com.arisman.nangdia.domain.model.MediaDetail
+import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.model.MediaKind
+import com.arisman.nangdia.domain.model.MediaProvider
 import com.arisman.nangdia.domain.model.MediaStream
 import com.arisman.nangdia.domain.model.MediaCast
 import com.arisman.nangdia.domain.model.Rating
@@ -143,7 +146,7 @@ fun MediaDetailScreen(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 val metaList = mutableListOf<String>()
                                 detail.year?.let { metaList.add(it.toString()) }
-                                if (detail.mediaType == "show") {
+                                if (detail.mediaType == MediaKind.SHOW) {
                                     if (detail.seasonsCount != null && detail.seasonsCount > 0) metaList.add("${detail.seasonsCount} Seasons")
                                     if (detail.episodesCount != null && detail.episodesCount > 0) metaList.add("${detail.episodesCount} Episodes")
                                 } else {
@@ -238,7 +241,7 @@ fun MediaDetailScreen(
                         Spacer(modifier = Modifier.height(24.dp))
 
                         // TV Series Seasons Navigation
-                        if (detail.mediaType == "show" || detail.mediaType == "tv") {
+                        if (detail.mediaType == MediaKind.SHOW) {
                             Button(
                                 onClick = {
                                     val detail = state.mediaDetail
@@ -247,19 +250,16 @@ fun MediaDetailScreen(
                                         ?: state.mediaId
                                         ?: "-"
 
-                                    val safeType = canonicalMediaType(
-                                        detail?.mediaType?.takeIf { it.isNotEmpty() }
-                                            ?: state.mediaDetail?.mediaType
-                                            ?: "show"
-                                    )
-                                    val safeProvider = if (detail?.imdbId != null) "imdb"
-                                        else if (detail?.tmdbId != null) "tmdb"
-                                        else state.provider
-                                        ?: "imdb"
+                                    val safeKind = detail?.mediaType ?: MediaKind.SHOW
+                                    val safeProvider = when {
+                                        detail?.imdbId != null -> MediaProvider.IMDB.value
+                                        detail?.tmdbId != null -> MediaProvider.TMDB.value
+                                        else -> state.provider ?: MediaProvider.IMDB.value
+                                    }
 
                                     onNavigateToSeasons(
                                         Uri.encode(safeId),
-                                        Uri.encode(safeType),
+                                        Uri.encode(safeKind.wire),
                                         Uri.encode(safeProvider)
                                     )
                                 },
@@ -314,7 +314,7 @@ fun MediaDetailScreen(
                         }
 
                         // Information Section
-                        val isMovie = detail.mediaType != "show" && detail.mediaType != "tv"
+                        val isMovie = detail.mediaType == MediaKind.MOVIE
                         val hasReleaseInfo = detail.released != null || detail.releasedDigital != null
                         val hasStats = (detail.budget != null && detail.budget > 0) || (detail.revenue != null && detail.revenue > 0) || detail.popularity != null || detail.rank != null
                         val hasBasics = detail.language != null || detail.country != null || detail.status != null
@@ -444,9 +444,8 @@ fun MediaDetailScreen(
                                         RecommendationItem(
                                             recommendation = recommendation,
                                             onClick = {
-                                                val id = recommendation.imdbId ?: recommendation.tmdbId?.toString() ?: recommendation.id.toString()
-                                                val provider = if (recommendation.imdbId != null) "imdb" else "tmdb"
-                                                onNavigateToDetail(id, recommendation.mediaType, provider)
+                                                val identity = MediaIdentity.forResult(recommendation)
+                                                onNavigateToDetail(identity.id, identity.kind.wire, identity.provider.value)
                                             }
                                         )
                                     }
@@ -558,7 +557,7 @@ fun MediaDetailScreen(
                             DropdownMenuItem(
                                 text = { Text("Open in MDBList") },
                                 onClick = {
-                                    val mediaBase = if (detail.mediaType == "show") "show" else "movie"
+                                    val mediaBase = if (detail.mediaType == MediaKind.SHOW) "show" else "movie"
                                     val url = if (detail.mdblistId != null)
                                         "https://mdblist.com/$mediaBase/${detail.mdblistId}"
                                     else
@@ -573,7 +572,7 @@ fun MediaDetailScreen(
                             DropdownMenuItem(
                                 text = { Text("Open in Rotten Tomatoes") },
                                 onClick = {
-                                    val mediaBase = if (detail.mediaType == "show") "tv" else "m"
+                                    val mediaBase = if (detail.mediaType == MediaKind.SHOW) "tv" else "m"
                                     val url = "https://www.rottentomatoes.com/$mediaBase/${detail.rtSlug}"
                                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                                     context.startActivity(intent)

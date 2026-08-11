@@ -1,5 +1,6 @@
 package com.arisman.nangdia.util
 
+import com.arisman.nangdia.domain.model.MediaKind
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -9,10 +10,10 @@ object MediaPresentationUtil {
     private val indonesianLocale = Locale("id", "ID")
     private val longDateFormatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", indonesianLocale)
 
-    fun toDisplayMediaType(mediaType: String?): String {
-        return when (mediaType?.lowercase()) {
-            "tv", "show" -> "TV Series"
-            else -> "Movie"
+    fun toDisplayMediaType(mediaType: MediaKind?): String {
+        return when (mediaType) {
+            MediaKind.SHOW -> "TV Series"
+            MediaKind.MOVIE, null -> "Movie"
         }
     }
 

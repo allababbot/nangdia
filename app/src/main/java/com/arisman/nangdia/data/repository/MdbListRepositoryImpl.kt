@@ -4,6 +4,8 @@ import com.arisman.nangdia.data.mapper.*
 import com.arisman.nangdia.data.assembler.TitleDetailAssembler
 import com.arisman.nangdia.data.remote.MdbListRemoteDataSource
 import com.arisman.nangdia.domain.model.MediaDetail
+import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.domain.model.PersonDetail
 import com.arisman.nangdia.domain.repository.MdbListRepository
@@ -19,33 +21,33 @@ class MdbListRepositoryImpl @Inject constructor(
 
     override fun searchMedia(
         query: String,
-        type: String?,
+        type: MediaKind?,
         year: String?
     ): Flow<Resource<List<MediaSearchResult>>> = flow {
         emit(Resource.Loading())
 
         val tmdbResponse = when (type) {
-            "movie" -> remoteDataSource.searchTmdbMovie(query, 1, year)
-            "show" -> remoteDataSource.searchTmdbTv(query, 1, year)
-            else -> remoteDataSource.searchTmdb(query, 1) // Multi-search doesn't support year filter efficiently
+            MediaKind.MOVIE -> remoteDataSource.searchTmdbMovie(query, 1, year)
+            MediaKind.SHOW -> remoteDataSource.searchTmdbTv(query, 1, year)
+            null -> remoteDataSource.searchTmdb(query, 1) // Multi-search doesn't support year filter efficiently
         }
 
         if (tmdbResponse is Resource.Success) {
             val results = tmdbResponse.data?.results
                 ?.filter {
-                    val matchesType = type == null || it.mediaType == type || (type == "show" && it.mediaType == "tv")
+                    val matchesType = type == null || it.mediaType == type?.wire || (type == MediaKind.SHOW && it.mediaType == "tv")
                     it.mediaType != "person" && matchesType
                 }
                 ?.map { it.toMediaSearchResult() } ?: emptyList()
             emit(Resource.Success(results))
         } else {
             // Fallback to MDBList if TMDB search fails
-            val response = remoteDataSource.searchMdb(query = query, page = 1, type = type, year = year)
+            val response = remoteDataSource.searchMdb(query = query, page = 1, type = type?.wire, year = year)
             when (response) {
                 is Resource.Success -> {
                     val results = response.data?.search
                         ?.filter {
-                            val matchesType = type == null || it.type == type || (type == "show" && it.type == "tv")
+                            val matchesType = type == null || it.type == type?.wire || (type == MediaKind.SHOW && it.type == "tv")
                             it.type != "person" && matchesType
                         }
                         ?.map { it.toMediaSearchResult() } ?: emptyList()
@@ -59,13 +61,9 @@ class MdbListRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun getMediaDetail(
-        id: String,
-        mediaType: String,
-        provider: String
-    ): Flow<Resource<MediaDetail>> = flow {
+    override fun getMediaDetail(identity: MediaIdentity): Flow<Resource<MediaDetail>> = flow {
         emit(Resource.Loading())
-        val detail = titleDetailAssembler.load(id, mediaType, provider)
+        val detail = titleDetailAssembler.load(identity)
         if (detail != null) {
             emit(Resource.Success(detail))
         } else {
@@ -197,7 +195,7 @@ class MdbListRepositoryImpl @Inject constructor(
     }
 
     override fun discoverMedia(
-        type: String,
+        type: MediaKind,
         sortBy: String,
         genres: String?,
         yearStart: Int?,
@@ -206,7 +204,7 @@ class MdbListRepositoryImpl @Inject constructor(
         language: String?
     ): Flow<Resource<List<MediaSearchResult>>> = flow {
         emit(Resource.Loading())
-        val response = if (type == "movie") {
+        val response = if (type == MediaKind.MOVIE) {
             remoteDataSource.discoverTmdbMovie(
                 sortBy = sortBy,
                 genres = genres,

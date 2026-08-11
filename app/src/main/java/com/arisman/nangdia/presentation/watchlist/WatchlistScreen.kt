@@ -102,7 +102,7 @@ fun WatchlistScreen(
                     WatchlistItem(
                         media = media,
                         onClick = {
-                            onNavigateToDetail(media.mediaId, media.mediaType, media.provider)
+                            onNavigateToDetail(media.mediaId, media.mediaType.wire, media.provider.value)
                         },
                         onDelete = {
                             viewModel.removeFromWatchlist(media.id)

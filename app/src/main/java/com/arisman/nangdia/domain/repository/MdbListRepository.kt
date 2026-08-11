@@ -1,6 +1,8 @@
 package com.arisman.nangdia.domain.repository
 
 import com.arisman.nangdia.domain.model.MediaDetail
+import com.arisman.nangdia.domain.model.MediaIdentity
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.util.Resource
 import kotlinx.coroutines.flow.Flow
@@ -8,15 +10,11 @@ import kotlinx.coroutines.flow.Flow
 interface MdbListRepository {
     fun searchMedia(
         query: String,
-        type: String? = null,
+        type: MediaKind? = null,
         year: String? = null
     ): Flow<Resource<List<MediaSearchResult>>>
 
-    fun getMediaDetail(
-        id: String,
-        mediaType: String,
-        provider: String
-    ): Flow<Resource<MediaDetail>>
+    fun getMediaDetail(identity: MediaIdentity): Flow<Resource<MediaDetail>>
 
     fun getPopularMovies(): Flow<Resource<List<MediaSearchResult>>>
     fun getPopularTvShows(): Flow<Resource<List<MediaSearchResult>>>
@@ -32,7 +30,7 @@ interface MdbListRepository {
     fun getTvSeasonDetail(tvId: Int, seasonNumber: Int): Flow<Resource<com.arisman.nangdia.domain.model.MediaSeason>>
 
     fun discoverMedia(
-        type: String, // "movie" or "tv"
+        type: MediaKind,
         sortBy: String = "popularity.desc",
         genres: String? = null,
         yearStart: Int? = null,

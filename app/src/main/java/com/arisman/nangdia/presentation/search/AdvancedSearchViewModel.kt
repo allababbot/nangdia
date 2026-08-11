@@ -4,6 +4,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.domain.repository.MdbListRepository
 import com.arisman.nangdia.util.Resource
@@ -18,7 +19,7 @@ data class AdvancedSearchState(
     val error: String? = null,
     
     // Filters
-    val mediaType: String = "movie", // "movie" or "tv"
+    val mediaType: MediaKind = MediaKind.MOVIE,
     val sortBy: String = "popularity.desc",
     val selectedGenres: List<Int> = emptyList(),
     val yearStart: Int? = null,
@@ -35,7 +36,7 @@ class AdvancedSearchViewModel @Inject constructor(
     private val _state = mutableStateOf(AdvancedSearchState())
     val state: State<AdvancedSearchState> = _state
 
-    fun onMediaTypeChange(type: String) {
+    fun onMediaTypeChange(type: MediaKind) {
         _state.value = _state.value.copy(mediaType = type, selectedGenres = emptyList())
     }
 

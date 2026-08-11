@@ -10,6 +10,7 @@ import com.arisman.nangdia.data.remote.dto.TmdbDetailResponse
 import com.arisman.nangdia.data.remote.dto.TmdbSearchResultDto
 import com.arisman.nangdia.domain.model.DisplayRating
 import com.arisman.nangdia.domain.model.MediaDetail
+import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.domain.model.MediaStream
 import com.arisman.nangdia.domain.model.Rating
@@ -22,7 +23,7 @@ fun SearchItem.toMediaSearchResult(): MediaSearchResult {
         id = ids?.tmdbId ?: ids?.traktId ?: 0,
         title = title,
         year = year,
-        mediaType = type,
+        mediaType = MediaKind.fromWire(type),
         imdbId = ids?.imdbId,
         tmdbId = ids?.tmdbId,
         traktId = ids?.traktId,
@@ -40,10 +41,7 @@ fun MdbListItem.toMediaSearchResult(): MediaSearchResult {
         id = ids?.tmdb ?: ids?.trakt ?: id ?: 0,
         title = title,
         year = year ?: releaseYear,
-        mediaType = when (type ?: mediaType) {
-            "tv" -> "show"
-            else -> type ?: mediaType ?: "movie"
-        },
+        mediaType = MediaKind.fromWire(type ?: mediaType),
         imdbId = ids?.imdb ?: imdbId,
         tmdbId = ids?.tmdb,
         traktId = ids?.trakt,
@@ -52,24 +50,18 @@ fun MdbListItem.toMediaSearchResult(): MediaSearchResult {
     )
 }
 
-fun TmdbSearchResultDto.toMediaSearchResult(fallbackMediaType: String? = null): MediaSearchResult {
+fun TmdbSearchResultDto.toMediaSearchResult(fallbackMediaType: MediaKind? = null): MediaSearchResult {
     val formattedPoster = formatPosterUrl(posterPath)
     
     // Extract year from release_date or first_air_date
     val yearString = releaseDate?.take(4) ?: firstAirDate?.take(4)
     val yearInt = yearString?.toIntOrNull()
 
-    val mappedMediaType = when (mediaType ?: fallbackMediaType) {
-        "tv" -> "show"
-        "show" -> "show"
-        else -> fallbackMediaType ?: mediaType ?: "movie"
-    }
-
     return MediaSearchResult(
         id = id,
         title = title ?: name ?: "Unknown",
         year = yearInt,
-        mediaType = mappedMediaType,
+        mediaType = MediaKind.fromWire(mediaType ?: fallbackMediaType?.wire),
         imdbId = null, // Will be fetched later if needed
         tmdbId = id,
         traktId = null,
@@ -99,7 +91,7 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
         runtimeMinutes = runtime,
         score = score,
         scoreAverage = scoreAverage,
-        mediaType = type,
+        mediaType = MediaKind.fromWire(type),
         imdbId = ids?.imdb,
         tmdbId = ids?.tmdb,
         traktId = ids?.trakt,
@@ -139,12 +131,12 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
     )
 }
 
-fun TmdbDetailResponse.toBootstrapMediaDetail(mediaType: String): MediaDetail {
+fun TmdbDetailResponse.toBootstrapMediaDetail(kind: MediaKind): MediaDetail {
     return MediaDetail(
         title = title ?: name ?: "Unknown",
         year = releaseDate?.take(4)?.toIntOrNull() ?: firstAirDate?.take(4)?.toIntOrNull(),
         description = overview,
-        mediaType = mediaType,
+        mediaType = kind,
         tmdbId = id,
         poster = if (posterPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/w500$posterPath",
         backdrop = if (backdropPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/original$backdropPath",
@@ -202,7 +194,7 @@ fun com.arisman.nangdia.data.remote.dto.PersonCastCreditDto.toPersonCastCredit()
     return com.arisman.nangdia.domain.model.PersonCastCredit(
         id = id,
         title = title ?: name ?: "Unknown",
-        mediaType = mediaType ?: "movie",
+        mediaType = MediaKind.fromWire(mediaType ?: "movie"),
         character = character,
         posterPath = if (posterPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/w342$posterPath",
         rating = voteAverage,

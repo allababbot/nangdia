@@ -149,7 +149,7 @@ fun PersonDetailScreen(
                                         onClick = {
                                             onNavigateToDetail(
                                                 media.id.toString(),
-                                                canonicalMediaType(media.mediaType),
+                                                media.mediaType.wire,
                                                 "tmdb"
                                             )
                                         }

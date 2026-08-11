@@ -9,8 +9,12 @@ A movie or TV show the app tracks, aggregates, and displays.
 _Avoid_: media, item, content
 
 **Title detail assembly**:
-The deep module that turns raw MDBList and TMDB payloads into a finished `MediaDetail` for a title page. Its seam is `TitleDetailAssembler.load(id, mediaType, provider)`; callers never see the merge order or per-source fallbacks.
+The deep module that turns raw MDBList and TMDB payloads into a finished `MediaDetail` for a title page. Its seam is `TitleDetailAssembler.load(identity)`; callers never see the merge order or per-source fallbacks.
 _Avoid_: repository merge, detail loader, getMediaDetail
+
+**Media identity**:
+The small module that owns how a title is opened: its kind (`MediaKind` — movie/show, canonicalizing "tv" → "show"), its external provider (`MediaProvider` — imdb/tmdb/trakt), and the composite watchlist id (`MediaIdentity.watchlistId()`). Navigation, remote, mappers, and the watchlist all cross this seam.
+_Avoid_: mediaType string, provider string, id selection
 
 **Rating**:
 The deep module that turns raw source payloads into display-ready ratings. Its seam is `Rating.fromRaw(...)` → `DisplayRating` (normalized 0–100 score, label, color tone, sort order, URL); cards derive their score through `Rating.scoreFromMdbList`/`scoreFromTmdb`. One source taxonomy is shared by all outputs.

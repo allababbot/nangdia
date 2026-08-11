@@ -139,7 +139,7 @@ class RatingTest {
     @Test
     fun `sourceUrl uses rt slug for rotten tomatoes`() {
         val rating = Rating.fromRaw("Rotten Tomatoes", null, 88.0, null, null)
-        val detail = MediaDetail(title = "Dune", mediaType = "movie", rtSlug = "dune")
+        val detail = MediaDetail(title = "Dune", mediaType = MediaKind.MOVIE, rtSlug = "dune")
 
         assertEquals("https://www.rottentomatoes.com/m/dune", Rating.sourceUrl(rating, detail))
     }

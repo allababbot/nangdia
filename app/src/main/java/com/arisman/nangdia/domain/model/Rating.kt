@@ -78,7 +78,7 @@ object Rating {
                 "https://www.rogerebert.com/search?q=$titleQuery"
             SourceKind.ROTTEN_TOMATOES, SourceKind.POPCORN ->
                 if (!detail.rtSlug.isNullOrEmpty()) {
-                    val mediaBase = if (detail.mediaType == "show" || detail.mediaType == "tv") "tv" else "m"
+                    val mediaBase = if (detail.mediaType == MediaKind.SHOW) "tv" else "m"
                     "https://www.rottentomatoes.com/$mediaBase/${detail.rtSlug}"
                 } else {
                     "https://www.rottentomatoes.com/search?search=$titleQuery"
@@ -89,7 +89,7 @@ object Rating {
                 "https://myanimelist.net/search/all?q=$titleQuery"
             SourceKind.MDBLIST ->
                 if (!detail.imdbId.isNullOrEmpty()) {
-                    val mediaBase = if (detail.mediaType == "show" || detail.mediaType == "tv") "show" else "movie"
+                    val mediaBase = if (detail.mediaType == MediaKind.SHOW) "show" else "movie"
                     "https://mdblist.com/$mediaBase/${detail.imdbId}"
                 } else null
             SourceKind.METACRITIC_USER, SourceKind.UNKNOWN -> null

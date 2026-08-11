@@ -11,7 +11,7 @@ data class MediaDetail(
     val runtimeMinutes: Int? = null,
     val score: Int? = null,
     val scoreAverage: Double? = null,
-    val mediaType: String = "movie",
+    val mediaType: MediaKind = MediaKind.MOVIE,
     val imdbId: String? = null,
     val tmdbId: Int? = null,
     val traktId: Int? = null,

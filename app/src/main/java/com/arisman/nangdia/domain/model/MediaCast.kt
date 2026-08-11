@@ -22,7 +22,7 @@ data class PersonDetail(
 data class PersonCastCredit(
     val id: Int,
     val title: String,
-    val mediaType: String,
+    val mediaType: MediaKind,
     val character: String?,
     val posterPath: String?,
     val rating: Double?,
