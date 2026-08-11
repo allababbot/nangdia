@@ -1,0 +1,33 @@
+# Nangdia Context
+
+A media discovery app that aggregates movies and TV shows from multiple catalogs into a single title page.
+
+## Language
+
+**Title**:
+A movie or TV show the app tracks, aggregates, and displays.
+_Avoid_: media, item, content
+
+**Title detail assembly**:
+The deep module that turns raw MDBList and TMDB payloads into a finished `MediaDetail` for a title page. Its seam is `TitleDetailAssembler.load(id, mediaType, provider)`; callers never see the merge order or per-source fallbacks.
+_Avoid_: repository merge, detail loader, getMediaDetail
+
+**Rating**:
+A single source's score for a title, normalized to a 0–100 scale for display.
+_Avoid_: score (raw value), rating source
+
+**Watchlist**:
+A locally stored list of titles the user has bookmarked.
+_Avoid_: bookmark list, favorites
+
+**MDBList**:
+The primary catalog API (`api.mdblist.com`) that provides title metadata, curated lists, and search.
+_Avoid_: the list API, mdblist metadata
+
+**TMDB**:
+The enrichment API that provides cast, genres, seasons, recommendations, and bootstraps titles missing from MDBList.
+_Avoid_: themoviedb, tmdb detail
+
+**IMDb**:
+Formerly a data source for parental guides and awards via `api.imdbapi.dev`; now unused because the API is inactive. See ADR-0001.
+_Avoid_: imdbapi, imdb parental guide
