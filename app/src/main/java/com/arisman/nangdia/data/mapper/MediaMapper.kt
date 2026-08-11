@@ -6,6 +6,7 @@ import com.arisman.nangdia.data.remote.dto.MediaDetailResponse
 import com.arisman.nangdia.data.remote.dto.Rating
 import com.arisman.nangdia.data.remote.dto.SearchItem
 import com.arisman.nangdia.data.remote.dto.Stream
+import com.arisman.nangdia.data.remote.dto.TmdbDetailResponse
 import com.arisman.nangdia.data.remote.dto.TmdbSearchResultDto
 import com.arisman.nangdia.domain.model.MediaDetail
 import com.arisman.nangdia.domain.model.MediaRating
@@ -132,10 +133,42 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
         spokenLanguage = spokenLanguage,
         country = country,
         status = status,
-        awardWins = 0,
-        awardNominations = 0,
         recommendations = emptyList(),
         cast = emptyList() // Will be populated from TMDB
+    )
+}
+
+fun TmdbDetailResponse.toBootstrapMediaDetail(mediaType: String): MediaDetail {
+    return MediaDetail(
+        title = title ?: name ?: "Unknown",
+        year = releaseDate?.take(4)?.toIntOrNull() ?: firstAirDate?.take(4)?.toIntOrNull(),
+        description = overview,
+        mediaType = mediaType,
+        tmdbId = id,
+        poster = if (posterPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/w500$posterPath",
+        backdrop = if (backdropPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/original$backdropPath",
+        genres = genres.mapNotNull { it.name },
+        status = status,
+        popularity = popularity ?: 0.0,
+        scoreAverage = voteAverage ?: 0.0,
+        voteCount = voteCount ?: 0,
+        imdbId = imdbId
+    )
+}
+
+fun applyTmdbEnrichment(base: MediaDetail, tmdbData: TmdbDetailResponse): MediaDetail {
+    val genres = if (base.genres.isEmpty()) tmdbData.genres.mapNotNull { it.name } else base.genres
+    val cast = tmdbData.credits?.cast?.take(15)?.map { it.toMediaCast() } ?: emptyList()
+    val recommendations = tmdbData.recommendations?.results?.map { it.toMediaSearchResult() } ?: emptyList()
+    return base.copy(
+        tmdbId = tmdbData.id ?: base.tmdbId,
+        title = base.title.ifEmpty { tmdbData.name ?: tmdbData.title ?: base.title },
+        description = base.description.takeIf { !it.isNullOrEmpty() } ?: tmdbData.overview,
+        cast = cast,
+        recommendations = recommendations,
+        popularity = if (base.popularity == null || base.popularity == 0.0) tmdbData.popularity else base.popularity,
+        seasons = tmdbData.seasons.map { it.toMediaSeason() },
+        genres = genres
     )
 }
 

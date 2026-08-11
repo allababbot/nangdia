@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -37,7 +36,6 @@ import com.arisman.nangdia.presentation.calendar.CalendarScreen
 import com.arisman.nangdia.presentation.detail.MediaDetailScreen
 import com.arisman.nangdia.presentation.detail.PersonDetailScreen
 import com.arisman.nangdia.presentation.detail.MediaSeasonsScreen
-import com.arisman.nangdia.presentation.awards.AwardsScreen
 import com.arisman.nangdia.presentation.settings.SettingsScreen
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.ui.theme.PilemTheme
@@ -57,7 +55,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
-                        val showBottomBar = currentDestination?.route in listOf("home", "search", "watchlist", "calendar", "lists", "awards")
+                        val showBottomBar = currentDestination?.route in listOf("home", "search", "watchlist", "calendar", "lists")
                         if (showBottomBar) {
                             NavigationBar(
                                 modifier = Modifier.height(48.dp),
@@ -123,20 +121,6 @@ class MainActivity : ComponentActivity() {
                                     selected = currentDestination?.hierarchy?.any { it.route == "watchlist" } == true,
                                     onClick = { navController.navigate("watchlist") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
                                     icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
-                                    label = null,
-                                    alwaysShowLabel = false,
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                        indicatorColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                )
-                                NavigationBarItem(
-                                    selected = currentDestination?.hierarchy?.any { it.route == "awards" } == true,
-                                    onClick = { navController.navigate("awards") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                                    icon = { Icon(Icons.Default.EmojiEvents, contentDescription = null) },
                                     label = null,
                                     alwaysShowLabel = false,
                                     colors = NavigationBarItemDefaults.colors(
@@ -273,11 +257,6 @@ class MainActivity : ComponentActivity() {
                                 )
                             ) {
                                 MediaSeasonsScreen(
-                                    onNavigateBack = { navController.popBackStack() }
-                                )
-                            }
-                            composable("awards") {
-                                AwardsScreen(
                                     onNavigateBack = { navController.popBackStack() }
                                 )
                             }

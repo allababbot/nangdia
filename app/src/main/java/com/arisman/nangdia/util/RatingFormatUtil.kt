@@ -7,7 +7,6 @@ import com.arisman.nangdia.ui.theme.RatingHigh
 import com.arisman.nangdia.ui.theme.RatingLow
 import com.arisman.nangdia.ui.theme.RatingMedium
 import com.arisman.nangdia.ui.theme.RatingNeutral
-import com.arisman.nangdia.ui.theme.SeverityModerate
 
 object RatingFormatUtil {
 
@@ -47,15 +46,6 @@ object RatingFormatUtil {
             else -> RatingLow
         }
     }
-
-    fun getSeverityColor(severity: String): Color =
-        when (severity.lowercase()) {
-            "none" -> RatingHigh
-            "mild" -> RatingMedium
-            "moderate" -> SeverityModerate
-            "severe" -> RatingLow
-            else -> RatingNeutral
-        }
 
     fun getFormattedRating(rating: MediaRating): String {
         val source = normalizeSource(rating.source)

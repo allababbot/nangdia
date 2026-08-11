@@ -189,39 +189,6 @@ fun MediaDetailScreen(
                                     }
                                 }
 
-                                // Awards Badge
-                                if (detail.awardWins > 0 || detail.awardNominations > 0) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                                        shape = RoundedCornerShape(10.dp),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                                        )
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "🏆",
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text(
-                                                text = buildString {
-                                                    if (detail.awardWins > 0) append("${detail.awardWins} Wins")
-                                                    if (detail.awardWins > 0 && detail.awardNominations > 0) append(" & ")
-                                                    if (detail.awardNominations > 0) append("${detail.awardNominations} Nominations")
-                                                },
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                    }
-                                }
                             }
                         }
                         }
@@ -474,76 +441,6 @@ fun MediaDetailScreen(
                             }
                             Spacer(modifier = Modifier.height(24.dp))
                         }
-
-                        // Parental Guide Section — placed last
-                                                SectionHeader(
-                                                    title = "Parental Guide",
-                                                    subtitle = "A clearer summary of category severity at a glance."
-                                                )
-                                                Spacer(modifier = Modifier.height(10.dp))
-                                                PanelSurface {
-                                                    if (detail.parentalGuideCategories.isEmpty()) {
-                                                        Text(
-                                                            text = "Tidak tersedia",
-                                                            style = MaterialTheme.typography.bodyMedium,
-                                                            modifier = Modifier.padding(16.dp),
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                    } else {
-                                                        Column(
-                                                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                                                            modifier = Modifier
-                                                                .fillMaxWidth()
-                                                                .padding(16.dp)
-                                                        ) {
-                                                            detail.parentalGuideCategories.forEach { pgCategory ->
-                                                                val severityColor = RatingFormatUtil.getSeverityColor(pgCategory.severity)
-                                                                Surface(
-                                                                    shape = RoundedCornerShape(16.dp),
-                                                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
-                                                                    border = BorderStroke(
-                                                                        1.dp,
-                                                                        MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)
-                                                                    )
-                                                                ) {
-                                                                    Row(
-                                                                        modifier = Modifier
-                                                                            .fillMaxWidth()
-                                                                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                                                                        verticalAlignment = Alignment.CenterVertically
-                                                                    ) {
-                                                                        Surface(
-                                                                            shape = RoundedCornerShape(999.dp),
-                                                                            color = severityColor.copy(alpha = 0.16f),
-                                                                            border = BorderStroke(1.dp, severityColor.copy(alpha = 0.35f)),
-                                                                            modifier = Modifier.size(12.dp)
-                                                                        ) {}
-                                                                        Spacer(modifier = Modifier.width(12.dp))
-                                                                        Text(
-                                                                            text = pgCategory.category
-                                                                                .replace("_", " ")
-                                                                                .lowercase()
-                                                                                .replaceFirstChar { it.uppercaseChar() },
-                                                                            style = MaterialTheme.typography.bodyMedium,
-                                                                            fontWeight = FontWeight.Medium,
-                                                                            modifier = Modifier.weight(1f)
-                                                                        )
-                                                                        Text(
-                                                                            text = pgCategory.severity
-                                                                                .lowercase()
-                                                                                .replaceFirstChar { it.uppercaseChar() },
-                                                                            style = MaterialTheme.typography.labelMedium,
-                                                                            color = severityColor,
-                                                                            fontWeight = FontWeight.Bold
-                                                                        )
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                                Spacer(modifier = Modifier.height(24.dp))
-
 
                         // Recommendations Section
                         if (detail.recommendations.isNotEmpty()) {

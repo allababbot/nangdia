@@ -11,8 +11,7 @@ import javax.inject.Inject
 
 class MdbListRemoteDataSource @Inject constructor(
     private val mdbApi: MdbListService,
-    private val tmdbApi: TmdbService,
-    private val imdbApi: ImdbApi
+    private val tmdbApi: TmdbService
 ) {
     suspend fun searchMdb(
         query: String,
@@ -137,15 +136,6 @@ class MdbListRemoteDataSource @Inject constructor(
         }
     }
 
-    suspend fun getParentsGuide(imdbId: String): Resource<com.arisman.nangdia.data.remote.dto.ImdbParentsGuideResponse> {
-        return try {
-            val response = imdbApi.getParentsGuide(titleId = imdbId)
-            Resource.Success(response)
-        } catch (e: Exception) {
-            Resource.Error(e.message ?: "An unknown error occurred fetching parental guide")
-        }
-    }
-
     suspend fun getTmdbDetail(tmdbId: Int, mediaType: String): Resource<com.arisman.nangdia.data.remote.dto.TmdbDetailResponse> {
         return try {
             val response = if (mediaType.lowercase() == "show" || mediaType.lowercase() == "tv")
@@ -155,15 +145,6 @@ class MdbListRemoteDataSource @Inject constructor(
             Resource.Success(response)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "An unknown error occurred fetching TMDB detail")
-        }
-    }
-
-    suspend fun getAwards(imdbId: String): Resource<com.arisman.nangdia.data.remote.dto.ImdbAwardsResponse> {
-        return try {
-            val response = imdbApi.getAwards(titleId = imdbId)
-            Resource.Success(response)
-        } catch (e: Exception) {
-            Resource.Error(e.message ?: "An unknown error occurred fetching awards")
         }
     }
 

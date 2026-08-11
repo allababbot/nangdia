@@ -41,11 +41,8 @@ data class MediaDetail(
     val keywords: List<String> = emptyList(),
     val productionCompanies: List<String> = emptyList(),
     val ageRating: String? = null,
-    val awardWins: Int = 0,
-    val awardNominations: Int = 0,
     val recommendations: List<MediaSearchResult> = emptyList(),
     val cast: List<MediaCast> = emptyList(),
-    val parentalGuideCategories: List<ParentalGuideCategory> = emptyList(),
     val seasons: List<MediaSeason> = emptyList()
 )
 
@@ -70,13 +67,6 @@ data class MediaEpisode(
     val stillPath: String?,
     val voteAverage: Double?,
     val runtime: Int?
-)
-
-data class ParentalGuideCategory(
-    val category: String,
-    val severity: String,
-    val voteCount: Int,
-    val reviews: List<String>
 )
 
 data class MediaRating(

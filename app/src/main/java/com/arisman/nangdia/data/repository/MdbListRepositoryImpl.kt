@@ -1,6 +1,7 @@
 package com.arisman.nangdia.data.repository
 
 import com.arisman.nangdia.data.mapper.*
+import com.arisman.nangdia.data.assembler.TitleDetailAssembler
 import com.arisman.nangdia.data.remote.MdbListRemoteDataSource
 import com.arisman.nangdia.domain.model.MediaDetail
 import com.arisman.nangdia.domain.model.MediaSearchResult
@@ -12,7 +13,8 @@ import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class MdbListRepositoryImpl @Inject constructor(
-    private val remoteDataSource: MdbListRemoteDataSource
+    private val remoteDataSource: MdbListRemoteDataSource,
+    private val titleDetailAssembler: TitleDetailAssembler
 ) : MdbListRepository {
 
     override fun searchMedia(
@@ -63,138 +65,11 @@ class MdbListRepositoryImpl @Inject constructor(
         provider: String
     ): Flow<Resource<MediaDetail>> = flow {
         emit(Resource.Loading())
-        val response = remoteDataSource.getMediaDetails(id, mediaType, provider)
-
-        var currentDetail: MediaDetail? = null
-
-        if (response is Resource.Success && response.data != null) {
-            currentDetail = response.data.toMediaDetail()
-        } else if (provider == "tmdb") {
-            // If MDBList fails for a TMDB ID, try to bootstrap from TMDB detail directly
-            val tmdbId = id.toIntOrNull()
-            if (tmdbId != null) {
-                val tmdbResponse = remoteDataSource.getTmdbDetail(tmdbId, mediaType)
-                if (tmdbResponse is Resource.Success && tmdbResponse.data != null) {
-                    // Start with a basic MediaDetail from TMDB data
-                    currentDetail = MediaDetail(
-                        title = tmdbResponse.data.title ?: tmdbResponse.data.name ?: "Unknown",
-                        year = tmdbResponse.data.releaseDate?.take(4)?.toIntOrNull() ?: tmdbResponse.data.firstAirDate?.take(4)?.toIntOrNull(),
-                        description = tmdbResponse.data.overview,
-                        mediaType = mediaType,
-                        tmdbId = tmdbId,
-                        poster = if (tmdbResponse.data.posterPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/w500${tmdbResponse.data.posterPath}",
-                        backdrop = if (tmdbResponse.data.backdropPath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/original${tmdbResponse.data.backdropPath}",
-                        genres = tmdbResponse.data.genres.mapNotNull { it.name },
-                        status = tmdbResponse.data.status,
-                        popularity = tmdbResponse.data.popularity ?: 0.0,
-                        scoreAverage = tmdbResponse.data.voteAverage ?: 0.0,
-                        voteCount = tmdbResponse.data.voteCount ?: 0,
-                        imdbId = tmdbResponse.data.imdbId
-                    )
-                }
-            }
-        }
-
-        if (currentDetail != null) {
-            var detail = currentDetail!!
-            var tmdbData: com.arisman.nangdia.data.remote.dto.TmdbDetailResponse? = null
-
-            // Try to fetch additional TMDB info even if we already have MDBList data
-            if (detail.tmdbId != null) {
-                val tmdbResponse = remoteDataSource.getTmdbDetail(detail.tmdbId, detail.mediaType ?: "movie")
-                if (tmdbResponse is Resource.Success && tmdbResponse.data != null) {
-                    tmdbData = tmdbResponse.data
-
-                    // Map Genres if missing
-                    currentDetail = detail.copy(
-                        tmdbId = tmdbData.id ?: detail.tmdbId,
-                        title = detail.title.ifEmpty { tmdbData.name ?: tmdbData.title ?: detail.title },
-                        description = detail.description.takeIf { !it.isNullOrEmpty() } ?: tmdbData.overview,
-                        cast = tmdbData.credits?.cast?.take(20)?.map { it.toMediaCast() } ?: detail.cast,
-                        recommendations = tmdbData.recommendations?.results?.map { it.toMediaSearchResult() } ?: detail.recommendations,
-                        popularity = detail.popularity ?: tmdbData.popularity,
-                        seasons = tmdbData.seasons.map { it.toMediaSeason() }
-                    )
-                    detail = currentDetail
-
-                    // Map Genres if missing
-                    if (detail.genres.isEmpty()) {
-                        val genres = tmdbData.genres.mapNotNull { it.name }
-                        if (genres.isNotEmpty()) {
-                            detail = detail.copy(genres = genres)
-                        }
-                    }
-
-                    // Map Recommendations
-                    val recommendations = tmdbData.recommendations?.results?.map { it.toMediaSearchResult() } ?: emptyList()
-                    detail = detail.copy(recommendations = recommendations)
-
-                    // Map Credits/Cast
-                    val cast = tmdbData.credits?.cast?.take(15)?.map { it.toMediaCast() } ?: emptyList()
-                    detail = detail.copy(cast = cast)
-
-                    // Map Popularity if missing or 0
-                    if (detail.popularity == null || detail.popularity == 0.0) {
-                        detail = detail.copy(popularity = tmdbData.popularity)
-                    }
-                }
-            }
-
-            // Fetch IMDb-specific data (parental guide, awards) if IMDb ID is available
-            val imdbId = detail.imdbId
-            if (!imdbId.isNullOrEmpty()) {
-                val pgResponse = remoteDataSource.getParentsGuide(imdbId)
-                if (pgResponse is Resource.Success && pgResponse.data != null) {
-                    val categories = pgResponse.data.parentsGuide.map { categoryDto ->
-                        var maxSeverityLabel = "none"
-                        var maxVotes = -1
-                        categoryDto.severityBreakdowns.forEach { breakdown ->
-                            if (breakdown.voteCount > maxVotes) {
-                                maxVotes = breakdown.voteCount
-                                maxSeverityLabel = breakdown.severityLevel
-                            }
-                        }
-                        com.arisman.nangdia.domain.model.ParentalGuideCategory(
-                            category = categoryDto.category,
-                            severity = maxSeverityLabel,
-                            voteCount = maxVotes,
-                            reviews = categoryDto.reviews.map { it.text }
-                        )
-                    }
-                    detail = detail.copy(parentalGuideCategories = categories)
-                }
-
-                val awardsResponse = remoteDataSource.getAwards(imdbId)
-                if (awardsResponse is Resource.Success && awardsResponse.data?.stats != null) {
-                    val stats = awardsResponse.data.stats
-                    detail = detail.copy(
-                        awardWins = stats.winCount,
-                        awardNominations = stats.nominationCount
-                    )
-                }
-            }
-
-            // Final fallback for certification
-            if (detail.parentalGuideCategories.isEmpty() && tmdbData != null) {
-                var certification: String? = null
-                if (detail.mediaType == "movie" && tmdbData.releaseDates != null) {
-                    val usRelease = tmdbData.releaseDates.results.find { it.iso == "US" } ?: tmdbData.releaseDates.results.firstOrNull()
-                    certification = usRelease?.releaseDates?.firstOrNull()?.certification
-                } else if ((detail.mediaType == "show" || detail.mediaType == "tv") && tmdbData.contentRatings != null) {
-                    val usRating = tmdbData.contentRatings.results.find { it.iso == "US" } ?: tmdbData.contentRatings.results.firstOrNull()
-                    certification = usRating?.rating
-                }
-
-                if (!certification.isNullOrEmpty()) {
-                    detail = detail.copy(parentalGuideCategories = listOf(
-                        com.arisman.nangdia.domain.model.ParentalGuideCategory("Content Rating", certification, 0, emptyList())
-                    ))
-                }
-            }
+        val detail = titleDetailAssembler.load(id, mediaType, provider)
+        if (detail != null) {
             emit(Resource.Success(detail))
         } else {
-            val errorMsg = if (response is Resource.Error) response.message ?: "Detail Error" else "Media details not found"
-            emit(Resource.Error(errorMsg))
+            emit(Resource.Error("Media details not found"))
         }
     }
 
