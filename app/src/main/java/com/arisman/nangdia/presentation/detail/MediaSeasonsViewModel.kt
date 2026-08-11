@@ -8,8 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.arisman.nangdia.domain.model.MediaDetail
 import com.arisman.nangdia.domain.model.MediaEpisode
 import com.arisman.nangdia.domain.model.MediaIdentity
-import com.arisman.nangdia.domain.use_case.GetMediaDetailUseCase
-import com.arisman.nangdia.domain.use_case.GetTvSeasonDetailUseCase
+import com.arisman.nangdia.domain.repository.DetailRepository
+import com.arisman.nangdia.domain.repository.SeasonRepository
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.launchIn
@@ -28,8 +28,8 @@ data class MediaSeasonsState(
 
 @HiltViewModel
 class MediaSeasonsViewModel @Inject constructor(
-    private val getMediaDetailUseCase: GetMediaDetailUseCase,
-    private val getTvSeasonDetailUseCase: GetTvSeasonDetailUseCase,
+    private val detailRepository: DetailRepository,
+    private val seasonRepository: SeasonRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -62,7 +62,7 @@ class MediaSeasonsViewModel @Inject constructor(
 
     private fun getMediaDetail(identity: MediaIdentity) {
         Log.d("MediaSeasonsVM", "getMediaDetail called for ${identity.id} (${identity.kind.wire}) using ${identity.provider.value}")
-        getMediaDetailUseCase(identity).onEach { result ->
+        detailRepository.getMediaDetail(identity).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     val detail = result.data
@@ -104,7 +104,7 @@ class MediaSeasonsViewModel @Inject constructor(
     }
 
     fun getTvSeasonDetail(tvId: Int, seasonNumber: Int) {
-        getTvSeasonDetailUseCase(tvId, seasonNumber).onEach { result ->
+        seasonRepository.getTvSeasonDetail(tvId, seasonNumber).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = _state.value.copy(
