@@ -1,6 +1,7 @@
 package com.arisman.nangdia.presentation.search.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +32,7 @@ fun MediaItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick(media) },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
         ),
@@ -53,7 +54,12 @@ fun MediaItem(
                     modifier = Modifier
                         .width(85.dp)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                            RoundedCornerShape(12.dp)
+                        ),
                     contentScale = ContentScale.Crop
                 )
                 media.score?.let { score ->
