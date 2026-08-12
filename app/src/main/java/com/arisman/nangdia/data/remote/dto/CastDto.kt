@@ -11,8 +11,8 @@ data class TmdbCreditsResponse(
 
 @Serializable
 data class CastMemberDto(
-    val id: Int,
-    val name: String,
+    val id: Int? = null,
+    val name: String? = null,
     @SerialName("original_name") val originalName: String? = null,
     val character: String? = null,
     @SerialName("profile_path") val profilePath: String? = null,
@@ -23,8 +23,8 @@ data class CastMemberDto(
 
 @Serializable
 data class CrewMemberDto(
-    val id: Int,
-    val name: String,
+    val id: Int? = null,
+    val name: String? = null,
     val job: String? = null,
     val department: String? = null,
     @SerialName("profile_path") val profilePath: String? = null
