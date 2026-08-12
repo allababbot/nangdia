@@ -29,7 +29,7 @@ fun SearchItem.toMediaSearchResult(): MediaSearchResult {
         traktId = ids?.traktId,
         score = Rating.scoreFromMdbList(score, null, null, null),
         poster = formattedPoster,
-        cast = credits?.cast?.take(2)?.map { it.name } ?: emptyList()
+        cast = credits?.cast?.take(2)?.mapNotNull { it.name } ?: emptyList()
     )
 }
 
@@ -151,7 +151,11 @@ fun TmdbDetailResponse.toBootstrapMediaDetail(kind: MediaKind): MediaDetail {
 
 fun applyTmdbEnrichment(base: MediaDetail, tmdbData: TmdbDetailResponse): MediaDetail {
     val genres = if (base.genres.isEmpty()) tmdbData.genres.mapNotNull { it.name } else base.genres
-    val cast = tmdbData.credits?.cast?.take(15)?.map { it.toMediaCast() } ?: emptyList()
+    val cast = tmdbData.credits?.cast
+        ?.filter { !it.name.isNullOrBlank() }
+        ?.take(15)
+        ?.map { it.toMediaCast() }
+        ?: emptyList()
     val recommendations = tmdbData.recommendations?.results?.map { it.toMediaSearchResult() } ?: emptyList()
     return base.copy(
         tmdbId = tmdbData.id ?: base.tmdbId,
@@ -167,8 +171,8 @@ fun applyTmdbEnrichment(base: MediaDetail, tmdbData: TmdbDetailResponse): MediaD
 
 fun com.arisman.nangdia.data.remote.dto.CastMemberDto.toMediaCast(): com.arisman.nangdia.domain.model.MediaCast {
     return com.arisman.nangdia.domain.model.MediaCast(
-        id = id,
-        name = name,
+        id = id ?: 0,
+        name = name ?: "Unknown",
         character = character,
         profilePath = if (profilePath.isNullOrEmpty()) null else "https://image.tmdb.org/t/p/w185$profilePath"
     )

@@ -31,12 +31,12 @@ fun CalendarItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.36f))
             .border(
                 1.dp,
                 MaterialTheme.colorScheme.outline.copy(alpha = 0.26f),
-                RoundedCornerShape(18.dp)
+                RoundedCornerShape(20.dp)
             )
             .clickable { onClick() }
             .padding(10.dp),
@@ -48,7 +48,12 @@ fun CalendarItem(
             modifier = Modifier
                 .width(54.dp)
                 .height(80.dp)
-                .clip(RoundedCornerShape(10.dp)),
+                .clip(RoundedCornerShape(10.dp))
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                    RoundedCornerShape(10.dp)
+                ),
             contentScale = ContentScale.Crop
         )
         Spacer(modifier = Modifier.width(12.dp))

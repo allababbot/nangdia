@@ -28,12 +28,12 @@ fun SearchResultItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.36f))
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.26f),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(20.dp)
             )
             .clickable { onClick() }
             .padding(10.dp),
@@ -45,7 +45,12 @@ fun SearchResultItem(
             modifier = Modifier
                 .width(50.dp)
                 .height(75.dp)
-                .clip(RoundedCornerShape(10.dp)),
+                .clip(RoundedCornerShape(10.dp))
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                    RoundedCornerShape(10.dp)
+                ),
             contentScale = ContentScale.Crop
         )
         Spacer(modifier = Modifier.width(12.dp))

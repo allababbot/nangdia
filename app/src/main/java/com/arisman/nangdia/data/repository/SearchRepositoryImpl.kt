@@ -59,7 +59,7 @@ class SearchRepositoryImpl @Inject constructor(
                 } else {
                     tmdbApi.getMovieCredits(movieId = tmdbId, apiKey = BuildConfig.TMDB_API_KEY)
                 }
-                credits.cast.take(5).map { it.name }
+                credits.cast.take(5).mapNotNull { it.name }
             } else {
                 emptyList()
             }

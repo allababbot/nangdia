@@ -9,12 +9,18 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -59,19 +65,26 @@ class MainActivity : ComponentActivity() {
                         val showBottomBar = currentDestination?.route in listOf("home", "search", "watchlist", "calendar", "lists")
                         if (showBottomBar) {
                             NavigationBar(
-                                modifier = Modifier.height(48.dp),
+                                modifier = Modifier.height(60.dp),
                                 containerColor = MaterialTheme.colorScheme.surface
                             ) {
                                 NavigationBarItem(
                                     selected = currentDestination?.hierarchy?.any { it.route == "home" } == true,
                                     onClick = { navController.navigate("home") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                                    icon = {
+                                        val selected = currentDestination?.hierarchy?.any { it.route == "home" } == true
+                                        Icon(
+                                            imageVector = if (selected) Icons.Filled.Home else Icons.Outlined.Home,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(if (selected) 28.dp else 24.dp)
+                                        )
+                                    },
                                     label = null,
                                     alwaysShowLabel = false,
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                        indicatorColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -79,13 +92,20 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentDestination?.hierarchy?.any { it.route == "search" } == true,
                                     onClick = { navController.navigate("search") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                                    icon = { Icon(Icons.Default.Search, contentDescription = null) },
+                                    icon = {
+                                        val selected = currentDestination?.hierarchy?.any { it.route == "search" } == true
+                                        Icon(
+                                            imageVector = Icons.Filled.Search,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(if (selected) 28.dp else 24.dp)
+                                        )
+                                    },
                                     label = null,
                                     alwaysShowLabel = false,
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                        indicatorColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -93,13 +113,20 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentDestination?.hierarchy?.any { it.route == "lists" } == true,
                                     onClick = { navController.navigate("lists") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                                    icon = { Icon(Icons.Default.Explore, contentDescription = null) },
+                                    icon = {
+                                        val selected = currentDestination?.hierarchy?.any { it.route == "lists" } == true
+                                        Icon(
+                                            imageVector = if (selected) Icons.Filled.Explore else Icons.Outlined.Explore,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(if (selected) 28.dp else 24.dp)
+                                        )
+                                    },
                                     label = null,
                                     alwaysShowLabel = false,
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                        indicatorColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -107,13 +134,20 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentDestination?.hierarchy?.any { it.route == "calendar" } == true,
                                     onClick = { navController.navigate("calendar") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                                    icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+                                    icon = {
+                                        val selected = currentDestination?.hierarchy?.any { it.route == "calendar" } == true
+                                        Icon(
+                                            imageVector = if (selected) Icons.Filled.CalendarMonth else Icons.Outlined.CalendarMonth,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(if (selected) 28.dp else 24.dp)
+                                        )
+                                    },
                                     label = null,
                                     alwaysShowLabel = false,
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                        indicatorColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -121,13 +155,20 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = currentDestination?.hierarchy?.any { it.route == "watchlist" } == true,
                                     onClick = { navController.navigate("watchlist") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                                    icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
+                                    icon = {
+                                        val selected = currentDestination?.hierarchy?.any { it.route == "watchlist" } == true
+                                        Icon(
+                                            imageVector = if (selected) Icons.Filled.Favorite else Icons.Outlined.Favorite,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(if (selected) 28.dp else 24.dp)
+                                        )
+                                    },
                                     label = null,
                                     alwaysShowLabel = false,
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                        indicatorColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
