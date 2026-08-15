@@ -17,12 +17,12 @@ class MediaPresentationUtilTest {
     }
 
     @Test
-    fun `formatLongIndonesianDate formats iso date with indonesian month`() {
-        assertEquals("15 Maret 2026", MediaPresentationUtil.formatLongIndonesianDate("2026-03-15"))
+    fun `formatLongDate formats iso date with english month`() {
+        assertEquals("15 March 2026", MediaPresentationUtil.formatLongDate("2026-03-15"))
     }
 
     @Test
-    fun `formatLongIndonesianDate falls back to raw value when parsing fails`() {
-        assertEquals("unknown", MediaPresentationUtil.formatLongIndonesianDate("unknown"))
+    fun `formatLongDate falls back to raw value when parsing fails`() {
+        assertEquals("unknown", MediaPresentationUtil.formatLongDate("unknown"))
     }
 }

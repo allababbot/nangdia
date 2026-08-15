@@ -39,6 +39,7 @@ captures/
 # IntelliJ
 *.iml
 .idea/
+.freebuff/
 workspace.xml
 tasks.xml
 usage.statistics.xml

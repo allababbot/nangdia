@@ -95,10 +95,7 @@ fun MediaDetailResponse.toMediaDetail(): MediaDetail {
         imdbId = ids?.imdb,
         tmdbId = ids?.tmdb,
         traktId = ids?.trakt,
-        tvdbId = ids?.tvdb,
-        malId = ids?.mal,
         mdblistId = ids?.mdblistId,
-        tmdbSlug = ids?.tmdbSlug,
         rtSlug = ids?.rtSlug,
         poster = formattedPoster,
         backdrop = formattedBackdrop,
@@ -144,7 +141,6 @@ fun TmdbDetailResponse.toBootstrapMediaDetail(kind: MediaKind): MediaDetail {
         status = status,
         popularity = popularity ?: 0.0,
         scoreAverage = voteAverage ?: 0.0,
-        voteCount = voteCount ?: 0,
         imdbId = imdbId
     )
 }

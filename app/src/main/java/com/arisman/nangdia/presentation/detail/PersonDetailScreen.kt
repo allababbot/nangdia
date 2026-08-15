@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.arisman.nangdia.ui.theme.CompactSpacing
 import com.arisman.nangdia.util.ratingColor
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,7 +74,7 @@ fun PersonDetailScreen(
 
                 Column(
                     modifier = Modifier
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = CompactSpacing.screenPadding)
                         .offset(y = (-54).dp)
                 ) {
                     Surface(
@@ -82,7 +83,7 @@ fun PersonDetailScreen(
                         color = Color.Transparent
                     ) {
                         Column(
-                            modifier = Modifier.padding(18.dp)
+                            modifier = Modifier.padding(CompactSpacing.headerInnerPadding)
                         ) {
                             Text(
                                 text = person.name,
@@ -91,7 +92,7 @@ fun PersonDetailScreen(
                             )
 
                             person.knownFor?.let {
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                                 Text(
                                     text = it,
                                     style = MaterialTheme.typography.bodyLarge,
@@ -101,7 +102,7 @@ fun PersonDetailScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(CompactSpacing.headerGap))
 
                     if (!person.biography.isNullOrEmpty()) {
                         EditorialSection(
@@ -128,7 +129,7 @@ fun PersonDetailScreen(
                     }
 
                     if (person.combinedCredits.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(22.dp))
+                        Spacer(modifier = Modifier.height(CompactSpacing.sectionGapSm))
                         EditorialSection(
                             title = "Known For",
                             subtitle = "Essential films and series tied to this profile."
@@ -223,7 +224,7 @@ private fun EditorialSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(CompactSpacing.listGap))
         content()
     }
 }
@@ -247,7 +248,7 @@ fun KnownForCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
     ) {
         Column(
-            modifier = Modifier.padding(10.dp)
+            modifier = Modifier.padding(CompactSpacing.cardInnerPadding)
         ) {
             Box {
                 AsyncImage(
@@ -255,7 +256,7 @@ fun KnownForCard(
                     contentDescription = title,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(190.dp)
+                        .height(CompactSpacing.smallCardPosterHeight)
                         .clip(RoundedCornerShape(14.dp)),
                     contentScale = ContentScale.Crop
                 )
@@ -280,7 +281,7 @@ fun KnownForCard(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.subGap))
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
@@ -289,7 +290,7 @@ fun KnownForCard(
                 overflow = TextOverflow.Ellipsis
             )
             year?.let {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,

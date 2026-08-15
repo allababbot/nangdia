@@ -6,7 +6,6 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
-    kotlin("kapt")
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -23,7 +22,7 @@ val releaseKeyPassword = localProperties.getProperty("release.key.password")
 
 android {
     namespace = "com.arisman.nangdia"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.arisman.nangdia"
@@ -80,6 +79,15 @@ android {
         }
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric needs access to Android resources/manifest in unit tests
+            isIncludeAndroidResources = true
+            // Plain-JVM tests hit android.util.Log via AppLogger (BuildConfig.DEBUG is true in tests) — return defaults instead of crashing
+            isReturnDefaultValues = true
+        }
+    }
+
 }
 
 dependencies {
@@ -94,11 +102,11 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
-    implementation("androidx.compose.material:material-icons-extended")
+    implementation(libs.androidx.material.icons.extended)
 
     // Hilt
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
     // Retrofit
@@ -119,14 +127,12 @@ dependencies {
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-}
-
-kapt {
-    correctErrorTypes = true
 }

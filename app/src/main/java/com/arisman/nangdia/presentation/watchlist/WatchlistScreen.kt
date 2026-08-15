@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.WatchlistMedia
+import com.arisman.nangdia.ui.theme.CompactSpacing
 import com.arisman.nangdia.util.MediaPresentationUtil
 import com.arisman.nangdia.util.ratingColor
 
@@ -36,9 +37,9 @@ fun WatchlistScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = CompactSpacing.screenPadding)
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(CompactSpacing.listGap))
 
         Box(modifier = Modifier.fillMaxSize()) {
             if (state.items.isEmpty() && !state.isLoading) {
@@ -71,8 +72,8 @@ fun WatchlistScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(bottom = CompactSpacing.gapMd),
+                verticalArrangement = Arrangement.spacedBy(CompactSpacing.listGap)
             ) {
                 items(state.items, key = { it.id }) { media ->
                     WatchlistItem(
@@ -123,7 +124,7 @@ fun WatchlistItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
+                .padding(CompactSpacing.cardInnerPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
@@ -142,14 +143,14 @@ fun WatchlistItem(
                     ),
                 contentScale = ContentScale.Crop
             )
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(CompactSpacing.gapMd))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = media.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                 Surface(
                     shape = RoundedCornerShape(999.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
@@ -166,7 +167,7 @@ fun WatchlistItem(
                     )
                 }
                 media.score?.let { score ->
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                     val color = ratingColor(score)
                     Surface(
                         shape = RoundedCornerShape(999.dp),

@@ -1,7 +1,8 @@
 package com.arisman.nangdia.domain.model
 
 data class WatchlistMedia(
-    val id: String, // Combination of provider and id, or just mdblistId
+    // Watchlist identity: provider prefix + media id, see MediaIdentity.watchlistId()
+    val id: String,
     val mediaId: String,
     val title: String,
     val poster: String?,

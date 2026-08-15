@@ -5,14 +5,10 @@ import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -40,20 +35,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.DisplayRating
-import com.arisman.nangdia.domain.model.MediaDetail
 import com.arisman.nangdia.domain.model.MediaIdentity
 import com.arisman.nangdia.domain.model.MediaKind
 import com.arisman.nangdia.domain.model.MediaProvider
-import com.arisman.nangdia.domain.model.MediaStream
-import com.arisman.nangdia.domain.model.MediaCast
-import com.arisman.nangdia.domain.model.Rating
-import com.arisman.nangdia.util.MediaPresentationUtil
-import com.arisman.nangdia.util.NumberFormatUtil
-import com.arisman.nangdia.util.ratingColor
-import com.arisman.nangdia.ui.theme.BrandInk
+import com.arisman.nangdia.presentation.detail.components.CastItem
+import com.arisman.nangdia.presentation.detail.components.GenreChip
+import com.arisman.nangdia.presentation.detail.components.MediaInformationSection
+import com.arisman.nangdia.presentation.detail.components.PanelSurface
+import com.arisman.nangdia.presentation.detail.components.RatingChip
+import com.arisman.nangdia.presentation.detail.components.RatingDetailDialog
+import com.arisman.nangdia.presentation.detail.components.RecommendationItem
+import com.arisman.nangdia.presentation.detail.components.SectionHeader
+import com.arisman.nangdia.ui.theme.CompactSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,23 +104,23 @@ fun MediaDetailScreen(
                     )
                 }
 
-                    Column(
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .offset(y = (-64).dp)
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = CompactSpacing.screenPadding)
+                        .offset(y = (-64).dp)
+                ) {
+                    // Title / Poster / Meta header
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(28.dp),
+                        color = androidx.compose.ui.graphics.Color.Transparent
                     ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(28.dp),
-                            color = Color.Transparent
-                        ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(CompactSpacing.panelPadding),
                             verticalAlignment = Alignment.Bottom
                         ) {
-                            // Poster Image
                             AsyncImage(
                                 model = detail.poster,
                                 contentDescription = detail.title,
@@ -163,7 +160,7 @@ fun MediaDetailScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 if (detail.genres.isNotEmpty()) {
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                                     LazyRow(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         contentPadding = PaddingValues(end = 16.dp)
@@ -173,7 +170,7 @@ fun MediaDetailScreen(
                                         }
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                                 detail.score?.let {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
@@ -194,269 +191,173 @@ fun MediaDetailScreen(
                                         )
                                     }
                                 }
-
                             }
                         }
-                        }
+                    }
 
-                        Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
 
-                        // Ratings Section
-                        if (detail.ratings.isNotEmpty()) {
-                            SectionHeader(
-                                title = "Ratings",
-                                subtitle = "A cross-platform snapshot from the main review sources."
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            PanelSurface {
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
-                                ) {
-                                    val sortedRatings = detail.ratings.sortedBy { it.order }
-                                    items(sortedRatings) { rating ->
-                                        RatingChip(
-                                            rating = rating,
-                                            onClick = { selectedRating = rating }
-                                        )
-                                    }
+                    // Ratings Section
+                    if (detail.ratings.isNotEmpty()) {
+                        SectionHeader(
+                            title = "Ratings",
+                            subtitle = "A cross-platform snapshot from the main review sources."
+                        )
+                        Spacer(modifier = Modifier.height(CompactSpacing.subGap))
+                        PanelSurface {
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
+                            ) {
+                                val sortedRatings = detail.ratings.sortedBy { it.order }
+                                items(sortedRatings) { rating ->
+                                    RatingChip(
+                                        rating = rating,
+                                        onClick = { selectedRating = rating }
+                                    )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(24.dp))
                         }
+                        Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
+                    }
 
-                        // Storyline Section
-                        SectionHeader(
-                            title = "Storyline",
-                            subtitle = "A quick read on the premise, tone, and setup."
+                    // Storyline Section
+                    SectionHeader(
+                        title = "Storyline",
+                        subtitle = "A quick read on the premise, tone, and setup."
+                    )
+                    Spacer(modifier = Modifier.height(CompactSpacing.subGap))
+                    PanelSurface {
+                        Text(
+                            text = detail.description ?: "No description available.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            lineHeight = 24.sp,
+                            modifier = Modifier.padding(18.dp)
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
+
+                    // TV Series Seasons Navigation
+                    if (detail.mediaType == MediaKind.SHOW) {
+                        Button(
+                            onClick = {
+                                val safeId = detail.imdbId
+                                    ?: detail.tmdbId?.toString()
+                                    ?: state.mediaId
+                                    ?: "-"
+
+                                val safeKind = detail.mediaType
+                                val safeProvider = when {
+                                    detail.imdbId != null -> MediaProvider.IMDB.value
+                                    detail.tmdbId != null -> MediaProvider.TMDB.value
+                                    else -> state.provider ?: MediaProvider.IMDB.value
+                                }
+
+                                onNavigateToSeasons(
+                                    Uri.encode(safeId),
+                                    Uri.encode(safeKind.wire),
+                                    Uri.encode(safeProvider)
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = "View Seasons & Episodes",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (detail.seasonsCount != null) {
+                                    Text(
+                                        text = " (${detail.seasonsCount} Seasons)",
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
+                    }
+
+                    // Cast Section
+                    if (detail.cast.isNotEmpty()) {
+                        SectionHeader(
+                            title = "Cast",
+                            subtitle = "Key faces and performances tied to this title."
+                        )
+                        Spacer(modifier = Modifier.height(CompactSpacing.subGap))
+                        PanelSurface {
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
+                            ) {
+                                items(detail.cast) { castMember ->
+                                    CastItem(
+                                        castMember = castMember,
+                                        onClick = { onNavigateToPerson(castMember.id) }
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
+                    }
+
+                    // Information Section
+                    MediaInformationSection(detail)
+
+                    // Keywords Section
+                    if (detail.keywords.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
+                        SectionHeader(
+                            title = "Keywords",
+                            subtitle = "Themes and descriptors shaping the title's identity."
+                        )
+                        Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                         PanelSurface {
                             Text(
-                                text = detail.description ?: "No description available.",
-                                style = MaterialTheme.typography.bodyLarge,
-                                lineHeight = 24.sp,
-                                modifier = Modifier.padding(18.dp)
+                                text = detail.keywords.take(20).joinToString(", "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(14.dp)
                             )
                         }
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        // TV Series Seasons Navigation
-                        if (detail.mediaType == MediaKind.SHOW) {
-                            Button(
-                                onClick = {
-                                    val detail = state.mediaDetail
-                                    val safeId = detail?.imdbId
-                                        ?: detail?.tmdbId?.toString()
-                                        ?: state.mediaId
-                                        ?: "-"
-
-                                    val safeKind = detail?.mediaType ?: MediaKind.SHOW
-                                    val safeProvider = when {
-                                        detail?.imdbId != null -> MediaProvider.IMDB.value
-                                        detail?.tmdbId != null -> MediaProvider.TMDB.value
-                                        else -> state.provider ?: MediaProvider.IMDB.value
-                                    }
-
-                                    onNavigateToSeasons(
-                                        Uri.encode(safeId),
-                                        Uri.encode(safeKind.wire),
-                                        Uri.encode(safeProvider)
-                                    )
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Text(
-                                        text = "View Seasons & Episodes",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    if (detail.seasonsCount != null) {
-                                        Text(
-                                            text = " (${detail.seasonsCount} Seasons)",
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
-
-                        // Cast Section
-                        if (detail.cast.isNotEmpty()) {
-                            SectionHeader(
-                                title = "Cast",
-                                subtitle = "Key faces and performances tied to this title."
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            PanelSurface {
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
-                                ) {
-                                    items(detail.cast) { castMember ->
-                                        CastItem(
-                                            castMember = castMember,
-                                            onClick = { onNavigateToPerson(castMember.id) }
-                                        )
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
-
-                        // Information Section
-                        val isMovie = detail.mediaType == MediaKind.MOVIE
-                        val hasReleaseInfo = detail.released != null || detail.releasedDigital != null
-                        val hasStats = (detail.budget != null && detail.budget > 0) || (detail.revenue != null && detail.revenue > 0) || detail.popularity != null || detail.rank != null
-                        val hasBasics = detail.language != null || detail.country != null || detail.status != null
-                        val hasExtra = detail.productionCompanies.isNotEmpty()
-
-                        if (hasReleaseInfo || hasStats || hasBasics || hasExtra) {
-                            SectionHeader(
-                                title = "Information",
-                                subtitle = "Release, production, and context in a cleaner reference panel."
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                ),
-                                shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.24f)
-                                )
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    // Release dates
-                                    if (isMovie) {
-                                        detail.released?.let {
-                                            InfoRow(label = "Theatrical Release", value = MediaPresentationUtil.formatLongIndonesianDate(it))
-                                        }
-                                        detail.releasedDigital?.let {
-                                            InfoRow(label = "Streaming Release", value = MediaPresentationUtil.formatLongIndonesianDate(it))
-                                        }
-                                    } else {
-                                        detail.released?.let {
-                                            InfoRow(label = "First Aired", value = MediaPresentationUtil.formatLongIndonesianDate(it))
-                                        }
-                                    }
-
-                                    // "Kapan Streaming?" untuk film yang masih tayang
-                                    if (isMovie) {
-                                        detail.releasedDigital?.let { digitalDate ->
-                                            InfoRow(
-                                                label = "Kapan Streaming?",
-                                                value = "Rilis digital pada ${MediaPresentationUtil.formatLongIndonesianDate(digitalDate)}"
-                                            )
-                                        } ?: detail.released?.let { releasedDate ->
-                                            val inTheaters = try {
-                                                val today = java.time.LocalDate.now()
-                                                val released = java.time.LocalDate.parse(releasedDate)
-                                                released.isAfter(today)
-                                            } catch (_: Exception) {
-                                                false
-                                            }
-                                            if (inTheaters) {
-                                                InfoRow(
-                                                    label = "Kapan Streaming?",
-                                                    value = "Sedang tayang di bioskop"
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // Stats
-                                    detail.rank?.let { InfoRow(label = "Global Rank", value = "#$it") }
-                                    com.arisman.nangdia.util.PopularityFormatUtil.formatPopularityLabel(detail.popularity)?.let {
-                                        InfoRow(label = "Popularity", value = it)
-                                    }
-                                    detail.budget?.let { if (it > 0) InfoRow(label = "Budget", value = NumberFormatUtil.formatCurrency(it) ?: "-") }
-                                    detail.revenue?.let { if (it > 0) InfoRow(label = "Revenue", value = NumberFormatUtil.formatCurrency(it) ?: "-") }
-
-                                    // Details
-                                    detail.language?.let { InfoRow(label = "Language", value = it.uppercase()) }
-                                    detail.country?.let { InfoRow(label = "Country", value = it.uppercase()) }
-                                    detail.status?.let { InfoRow(label = "Status", value = it.replaceFirstChar { c -> c.uppercase() }) }
-
-                                    // Production
-                                    if (detail.productionCompanies.isNotEmpty()) {
-                                        InfoRow(
-                                            label = "Production",
-                                            value = detail.productionCompanies.joinToString(", ")
-                                        )
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
-
-
-
-                        // Keywords Section
-                        if (detail.keywords.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            SectionHeader(
-                                title = "Keywords",
-                                subtitle = "Themes and descriptors shaping the title's identity."
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            PanelSurface {
-                                Text(
-                                    text = detail.keywords.take(20).joinToString(", "),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(14.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
-
-                        // Recommendations Section
-                        if (detail.recommendations.isNotEmpty()) {
-                            SectionHeader(
-                                title = "More Like This",
-                                subtitle = "Nearby recommendations if you want to keep the mood going."
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            PanelSurface {
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
-                                ) {
-                                    items(detail.recommendations) { recommendation ->
-                                        RecommendationItem(
-                                            recommendation = recommendation,
-                                            onClick = {
-                                                val identity = MediaIdentity.forResult(recommendation)
-                                                onNavigateToDetail(identity.id, identity.kind.wire, identity.provider.value)
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
                     }
+
+                    // Recommendations Section
+                    if (detail.recommendations.isNotEmpty()) {
+                        SectionHeader(
+                            title = "More Like This",
+                            subtitle = "Nearby recommendations if you want to keep the mood going."
+                        )
+                        Spacer(modifier = Modifier.height(CompactSpacing.subGap))
+                        PanelSurface {
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
+                            ) {
+                                items(detail.recommendations) { recommendation ->
+                                    RecommendationItem(
+                                        recommendation = recommendation,
+                                        onClick = {
+                                            val identity = MediaIdentity.forResult(recommendation)
+                                            onNavigateToDetail(identity.id, identity.kind.wire, identity.provider.value)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
                 }
             }
 
@@ -501,6 +402,7 @@ fun MediaDetailScreen(
                     )
                 }
             }
+        }
 
         // Floating overlay navigation bar at the top
         Row(
@@ -549,7 +451,7 @@ fun MediaDetailScreen(
                             DropdownMenuItem(
                                 text = { Text("Watch Trailer") },
                                 onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(detail.trailer))
+                                    val intent = Intent(Intent.ACTION_VIEW, detail.trailer.toUri())
                                     context.startActivity(intent)
                                     menuExpanded = false
                                 }
@@ -564,7 +466,7 @@ fun MediaDetailScreen(
                                         "https://mdblist.com/$mediaBase/${detail.mdblistId}"
                                     else
                                         "https://mdblist.com/$mediaBase/${detail.imdbId}"
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
                                     context.startActivity(intent)
                                     menuExpanded = false
                                 }
@@ -576,7 +478,7 @@ fun MediaDetailScreen(
                                 onClick = {
                                     val mediaBase = if (detail.mediaType == MediaKind.SHOW) "tv" else "m"
                                     val url = "https://www.rottentomatoes.com/$mediaBase/${detail.rtSlug}"
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
                                     context.startActivity(intent)
                                     menuExpanded = false
                                 }
@@ -584,332 +486,6 @@ fun MediaDetailScreen(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun MetadataItem(label: String, value: String) {
-    Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
-
-@Composable
-private fun SectionHeader(title: String, subtitle: String) {
-    Column {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun PanelSurface(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
-    ) {
-        Column(content = content)
-    }
-}
-
-@Composable
-fun InfoRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.45f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(0.55f),
-            textAlign = TextAlign.End
-        )
-    }
-}
-
-@Composable
-fun RatingChip(
-    rating: DisplayRating,
-    onClick: () -> Unit
-) {
-    val color = ratingColor(rating.tone)
-
-    Card(
-        onClick = onClick,
-        modifier = Modifier.width(88.dp),
-        colors = CardDefaults.cardColors(containerColor = color),
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.28f))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = rating.shortName.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = BrandInk,
-                maxLines = 1
-            )
-            Text(
-                text = rating.score?.let { "$it%" } ?: "-",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = BrandInk
-            )
-        }
-    }
-}
-
-@Composable
-fun RatingDetailDialog(
-    rating: DisplayRating,
-    detail: MediaDetail,
-    onDismiss: () -> Unit
-) {
-    val context = LocalContext.current
-    val color = ratingColor(rating.tone)
-    val formattedRating = rating.label
-    val sourceUrl = Rating.sourceUrl(rating, detail)
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = rating.source.uppercase(),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(color),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = rating.score?.let { "$it%" } ?: "-",
-                        color = BrandInk,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "Original Rating",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = formattedRating,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-
-                rating.votes?.let { votes ->
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "from ${NumberFormatUtil.formatVotes(votes)} votes",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            if (sourceUrl != null) {
-                TextButton(onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(sourceUrl))
-                    context.startActivity(intent)
-                    onDismiss()
-                }) {
-                    Text("View on Website")
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
-        }
-    )
-}
-
-@Composable
-fun GenreChip(genre: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shape = RoundedCornerShape(percent = 50),
-        modifier = Modifier.height(24.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
-            Text(
-                text = genre,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-
-@Composable
-fun RecommendationItem(
-    recommendation: com.arisman.nangdia.domain.model.MediaSearchResult,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .width(136.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
-    ) {
-        Column(
-            modifier = Modifier.padding(10.dp)
-        ) {
-            Box {
-                AsyncImage(
-                    model = recommendation.poster,
-                    contentDescription = recommendation.title,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(190.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                            RoundedCornerShape(14.dp)
-                        ),
-                    contentScale = ContentScale.Crop
-                )
-                recommendation.score?.let { score ->
-                    val color = ratingColor(score)
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f),
-                        shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(1.dp, color.copy(alpha = 0.22f)),
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(10.dp)
-                    ) {
-                        Text(
-                            text = "$score%",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = color
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = recommendation.title,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "${MediaPresentationUtil.toDisplayMediaType(recommendation.mediaType)} • ${recommendation.year ?: "Unknown"}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-fun CastItem(
-    castMember: MediaCast,
-    onClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .width(92.dp)
-            .clickable { onClick() },
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.68f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                AsyncImage(
-                    model = castMember.profilePath,
-                    contentDescription = castMember.name,
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = castMember.name,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    textAlign = TextAlign.Center,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = castMember.character ?: "",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }

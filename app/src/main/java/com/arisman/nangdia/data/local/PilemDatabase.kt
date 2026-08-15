@@ -15,6 +15,14 @@ abstract class PilemDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "pilem_db"
+
+        /**
+         * Explicit migrations for schema changes. The schema has been stable at
+         * version 4 since the app's first release, so no migrations exist yet.
+         * Any future version bump MUST add a [androidx.room.migration.Migration]
+         * here instead of relying on destructive fallback.
+         */
+        val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf()
     }
 }
 

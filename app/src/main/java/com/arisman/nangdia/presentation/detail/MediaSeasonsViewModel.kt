@@ -10,12 +10,14 @@ import com.arisman.nangdia.domain.model.MediaEpisode
 import com.arisman.nangdia.domain.model.MediaIdentity
 import com.arisman.nangdia.domain.repository.DetailRepository
 import com.arisman.nangdia.domain.repository.SeasonRepository
+import com.arisman.nangdia.util.AppLogger
 import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import android.util.Log
 import javax.inject.Inject
+
+private const val TAG = "MediaSeasonsVM"
 
 data class MediaSeasonsState(
     val mediaDetail: MediaDetail? = null,
@@ -48,25 +50,25 @@ class MediaSeasonsViewModel @Inject constructor(
             null
         }
 
-        Log.d("MediaSeasonsVM", "Init called with mediaId: $mediaId, mediaType: $mediaType, provider: $provider")
+        AppLogger.d("Init called with mediaId: $mediaId, mediaType: $mediaType, provider: $provider", TAG)
 
         val identity = currentIdentity
 
         if (identity != null) {
             getMediaDetail(identity)
         } else {
-            Log.e("MediaSeasonsVM", "Required parameters missing from SavedStateHandle")
+            AppLogger.e("Required parameters missing from SavedStateHandle", TAG)
             _state.value = _state.value.copy(error = "Required parameters missing")
         }
     }
 
     private fun getMediaDetail(identity: MediaIdentity) {
-        Log.d("MediaSeasonsVM", "getMediaDetail called for ${identity.id} (${identity.kind.wire}) using ${identity.provider.value}")
+        AppLogger.d("getMediaDetail called for ${identity.id} (${identity.kind.wire}) using ${identity.provider.value}", TAG)
         detailRepository.getMediaDetail(identity).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     val detail = result.data
-                    Log.d("MediaSeasonsVM", "getMediaDetail SUCCESS. Title: ${detail?.title}, TMDB ID: ${detail?.tmdbId}")
+                    AppLogger.d("getMediaDetail SUCCESS. Title: ${detail?.title}, TMDB ID: ${detail?.tmdbId}", TAG)
                     _state.value = _state.value.copy(
                         mediaDetail = detail,
                         isLoading = false
@@ -76,10 +78,10 @@ class MediaSeasonsViewModel @Inject constructor(
                     if (tmdbId != null) {
                         val firstSeasonNumber = preferredInitialSeasonNumber(detail?.seasons.orEmpty())
                         if (firstSeasonNumber != null) {
-                            Log.d("MediaSeasonsVM", "Fetching episodes for TMDB ID: $tmdbId, Season: $firstSeasonNumber")
+                            AppLogger.d("Fetching episodes for TMDB ID: $tmdbId, Season: $firstSeasonNumber", TAG)
                             getTvSeasonDetail(tmdbId, firstSeasonNumber)
                         } else {
-                            Log.w("MediaSeasonsVM", "No valid initial season number recorded. Season fetch aborted.")
+                            AppLogger.w("No valid initial season number recorded. Season fetch aborted.", TAG)
                             _state.value = _state.value.copy(
                                 isLoading = false,
                                 isEpisodesLoading = false,
@@ -87,7 +89,7 @@ class MediaSeasonsViewModel @Inject constructor(
                             )
                         }
                     } else {
-                        Log.w("MediaSeasonsVM", "TMDB ID is NULL. Cannot fetch episodes.")
+                        AppLogger.w("TMDB ID is NULL. Cannot fetch episodes.", TAG)
                     }
                 }
                 is Resource.Error -> {

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.presentation.search.components.MediaItem
+import com.arisman.nangdia.ui.theme.CompactSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,9 +37,9 @@ fun SearchScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = CompactSpacing.screenPadding)
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(CompactSpacing.subGap))
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -107,7 +108,7 @@ fun SearchScreen(
         }
 
         if (state.query.isEmpty()) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.subGap))
             Text(
                 text = "Try a title, cast name, or jump into advanced filters.",
                 style = MaterialTheme.typography.bodySmall,
@@ -116,7 +117,7 @@ fun SearchScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(CompactSpacing.sectionGap))
 
         Box(modifier = Modifier.fillMaxSize()) {
             if (state.results.isEmpty() && !state.isLoading && state.error == null) {
@@ -173,8 +174,8 @@ fun SearchScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(CompactSpacing.subGap)
             ) {
                 items(state.results, key = { it.id }) { media ->
                     MediaItem(

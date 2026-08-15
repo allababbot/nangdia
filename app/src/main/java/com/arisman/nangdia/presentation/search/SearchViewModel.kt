@@ -11,9 +11,9 @@ import com.arisman.nangdia.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,15 +24,24 @@ class SearchViewModel @Inject constructor(
     private val _state = mutableStateOf(SearchState())
     val state: State<SearchState> = _state
 
+    private var debounceJob: Job? = null
     private var searchJob: Job? = null
+    private var castFetchJob: Job? = null
 
     fun onQueryChange(newQuery: String) {
         _state.value = _state.value.copy(query = newQuery)
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch {
+        debounceJob?.cancel()
+        debounceJob = viewModelScope.launch {
             delay(500L)
             if (newQuery.isNotBlank()) {
                 searchMedia(newQuery, _state.value.selectedType, _state.value.selectedYear)
+            } else {
+                _state.value = _state.value.copy(
+                    results = emptyList(),
+                    castMap = emptyMap(),
+                    isLoading = false,
+                    error = null
+                )
             }
         }
     }
@@ -56,44 +65,58 @@ class SearchViewModel @Inject constructor(
     }
 
     private fun searchMedia(query: String, type: MediaKind? = null, year: String? = null) {
-        searchRepository.searchMedia(query, type, year).onEach { result ->
-            when (result) {
-                is Resource.Success -> {
-                    val newResults = result.data ?: emptyList()
-                    _state.value = _state.value.copy(
-                        results = newResults,
-                        isLoading = false,
-                        error = null
-                    )
-                    fetchCastForResults(newResults)
-                }
-                is Resource.Error -> {
-                    _state.value = _state.value.copy(
-                        results = emptyList(),
-                        isLoading = false,
-                        error = result.message
-                    )
-                }
-                is Resource.Loading -> {
-                    _state.value = _state.value.copy(isLoading = true, error = null)
+        // Cancel any in-flight search (and its cast fetches) so a slow earlier
+        // response can never overwrite a newer one.
+        searchJob?.cancel()
+        castFetchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            searchRepository.searchMedia(query, type, year).collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        val newResults = result.data ?: emptyList()
+                        _state.value = _state.value.copy(
+                            results = newResults,
+                            isLoading = false,
+                            error = null
+                        )
+                        fetchCastForResults(newResults)
+                    }
+                    is Resource.Error -> {
+                        _state.value = _state.value.copy(
+                            results = emptyList(),
+                            castMap = emptyMap(),
+                            isLoading = false,
+                            error = result.message
+                        )
+                    }
+                    is Resource.Loading -> {
+                        _state.value = _state.value.copy(isLoading = true, error = null)
+                    }
                 }
             }
-        }.launchIn(viewModelScope)
+        }
     }
 
     private fun fetchCastForResults(medias: List<MediaSearchResult>) {
-        medias.forEach { media ->
-            viewModelScope.launch {
-                searchRepository.fetchCast(media)
-                    .onEach { result ->
-                        if (result is Resource.Success) {
-                            val castNames = result.data ?: emptyList()
-                            val currentMap = _state.value.castMap.toMutableMap()
-                            currentMap[media.id.toString()] = castNames
-                            _state.value = _state.value.copy(castMap = currentMap)
+        castFetchJob?.cancel()
+        castFetchJob = viewModelScope.launch {
+            _state.value = _state.value.copy(castMap = emptyMap())
+            // Bound parallelism so a full result page doesn't fire 20 parallel
+            // TMDB credits requests and trip rate limits.
+            val semaphore = Semaphore(3)
+            medias.forEach { media ->
+                launch {
+                    semaphore.withPermit {
+                        searchRepository.fetchCast(media).collect { result ->
+                            if (result is Resource.Success) {
+                                val castNames = result.data ?: emptyList()
+                                _state.value = _state.value.copy(
+                                    castMap = _state.value.castMap + (media.id.toString() to castNames)
+                                )
+                            }
                         }
                     }
-                    .launchIn(viewModelScope)
+                }
             }
         }
     }

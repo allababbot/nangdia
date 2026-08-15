@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.MediaSearchResult
+import com.arisman.nangdia.ui.theme.CompactSpacing
 import com.arisman.nangdia.util.MediaPresentationUtil
 import com.arisman.nangdia.util.ratingColor
 
@@ -39,7 +40,7 @@ fun CalendarItem(
                 RoundedCornerShape(20.dp)
             )
             .clickable { onClick() }
-            .padding(10.dp),
+            .padding(CompactSpacing.cardInnerPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
@@ -56,7 +57,7 @@ fun CalendarItem(
                 ),
             contentScale = ContentScale.Crop
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(CompactSpacing.listGap))
         Column(
             modifier = Modifier.weight(1f)
         ) {
@@ -67,7 +68,7 @@ fun CalendarItem(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -93,7 +94,7 @@ fun CalendarItem(
                 }
             }
             media.score?.let { score ->
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                 val color = ratingColor(score)
                 Surface(
                     shape = RoundedCornerShape(999.dp),

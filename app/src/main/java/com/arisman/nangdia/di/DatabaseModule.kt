@@ -21,7 +21,13 @@ object DatabaseModule {
             app,
             PilemDatabase::class.java,
             PilemDatabase.DATABASE_NAME
-        ).fallbackToDestructiveMigration().build()
+        )
+            // IMPORTANT: Never re-add fallbackToDestructiveMigration(). It silently
+            // wipes the user's watchlist on any schema change. When the schema
+            // evolves, bump the @Database version and add an explicit Migration
+            // to PilemDatabase.MIGRATIONS instead.
+            .addMigrations(*PilemDatabase.MIGRATIONS)
+            .build()
     }
 
     @Provides

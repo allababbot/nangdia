@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -16,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,13 +26,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.arisman.nangdia.R
 import com.arisman.nangdia.domain.model.MediaSearchResult
+import com.arisman.nangdia.ui.theme.CompactSpacing
 import com.arisman.nangdia.util.MediaPresentationUtil
 import com.arisman.nangdia.util.ratingColor
 
 @Composable
 fun HomeScreen(
     onNavigateToDetail: (MediaSearchResult) -> Unit,
+    onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -44,6 +50,29 @@ fun HomeScreen(
                 .padding(padding),
             contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
         ) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = CompactSpacing.screenPadding, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = "Settings",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
             item {
                 SectionTitle(
                     title = "Popular Movies",
@@ -64,7 +93,7 @@ fun HomeScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(CompactSpacing.interRowGap))
                 SectionTitle(
                     title = "Popular TV Shows",
                     subtitle = "Series momentum, trending picks, and easy binges."
@@ -133,7 +162,10 @@ fun HomeScreen(
 @Composable
 fun SectionTitle(title: String, subtitle: String) {
     Column(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+        modifier = Modifier.padding(
+            horizontal = CompactSpacing.screenPadding,
+            vertical = CompactSpacing.titleVerticalPadding
+        )
     ) {
         Text(
             text = title,
@@ -165,7 +197,7 @@ fun HomeMediaCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
     ) {
         Column(
-            modifier = Modifier.padding(10.dp)
+            modifier = Modifier.padding(CompactSpacing.cardInnerPadding)
         ) {
             Box {
                 AsyncImage(
@@ -173,7 +205,7 @@ fun HomeMediaCard(
                     contentDescription = media.title,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(220.dp)
+                        .height(CompactSpacing.mediaCardPosterHeight)
                         .clip(RoundedCornerShape(14.dp))
                         .border(
                             1.dp,
@@ -202,7 +234,7 @@ fun HomeMediaCard(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.subGap))
             Text(
                 text = media.title,
                 style = MaterialTheme.typography.bodyLarge.copy(
@@ -214,7 +246,7 @@ fun HomeMediaCard(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {

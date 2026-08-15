@@ -18,16 +18,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.presentation.calendar.components.CalendarItem
+import com.arisman.nangdia.ui.theme.CompactSpacing
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +40,7 @@ fun CalendarScreen(
     val state = viewModel.state.value
     val selectedDate = state.selectedDate
     val currentMonth = YearMonth.from(selectedDate)
+    val platformLocale = LocalLocale.current.platformLocale
 
     val daysInMonth = remember(currentMonth) {
         val firstDayOfMonth = currentMonth.atDay(1)
@@ -56,9 +58,9 @@ fun CalendarScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = CompactSpacing.screenPadding)
         ) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.listGap))
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -66,7 +68,7 @@ fun CalendarScreen(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
+                Column(modifier = Modifier.padding(CompactSpacing.panelInnerPadding)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -83,7 +85,7 @@ fun CalendarScreen(
 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = currentMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + currentMonth.year,
+                                text = currentMonth.month.getDisplayName(TextStyle.FULL, platformLocale) + " " + currentMonth.year,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -105,7 +107,7 @@ fun CalendarScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(CompactSpacing.panelInnerPadding))
 
                     Row(modifier = Modifier.fillMaxWidth()) {
                         val dayLabels = listOf("S", "M", "T", "W", "T", "F", "S")
@@ -121,7 +123,7 @@ fun CalendarScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
 
                     daysInMonth.chunked(7).forEach { week ->
                         Row(modifier = Modifier.fillMaxWidth()) {
@@ -181,7 +183,7 @@ fun CalendarScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.gapMd))
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -189,7 +191,7 @@ fun CalendarScreen(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(CompactSpacing.panelPadding)) {
                     Text(
                         text = viewModel.formatDate(selectedDate.toString()),
                         style = MaterialTheme.typography.titleMedium,
@@ -204,7 +206,7 @@ fun CalendarScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.listGap))
 
             val dayReleases = state.releases[selectedDate.toString()] ?: emptyList()
             if (dayReleases.isEmpty()) {
@@ -241,8 +243,8 @@ fun CalendarScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(bottom = CompactSpacing.gapMd),
+                    verticalArrangement = Arrangement.spacedBy(CompactSpacing.listGap)
                 ) {
                     items(dayReleases) { media ->
                         CalendarItem(

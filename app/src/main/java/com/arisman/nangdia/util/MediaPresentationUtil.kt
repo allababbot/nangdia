@@ -7,8 +7,7 @@ import java.util.Locale
 
 object MediaPresentationUtil {
 
-    private val indonesianLocale = Locale("id", "ID")
-    private val longDateFormatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", indonesianLocale)
+    private val longDateFormatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.ENGLISH)
 
     fun toDisplayMediaType(mediaType: MediaKind?): String {
         return when (mediaType) {
@@ -17,7 +16,7 @@ object MediaPresentationUtil {
         }
     }
 
-    fun formatLongIndonesianDate(rawDate: String): String {
+    fun formatLongDate(rawDate: String): String {
         return try {
             LocalDate.parse(rawDate).format(longDateFormatter)
         } catch (_: Exception) {

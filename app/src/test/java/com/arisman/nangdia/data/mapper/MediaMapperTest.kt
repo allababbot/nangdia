@@ -97,7 +97,6 @@ class MediaMapperTest {
             status = "Released",
             popularity = 85.5,
             voteAverage = 8.0,
-            voteCount = 1000,
             imdbId = "tt1160419",
             genres = listOf(TmdbGenreDto(id = 1, name = "Sci-Fi"))
         )
@@ -115,7 +114,6 @@ class MediaMapperTest {
         assertEquals("Released", result.status)
         assertEquals(85.5, result.popularity)
         assertEquals(8.0, result.scoreAverage)
-        assertEquals(1000, result.voteCount)
         assertEquals("tt1160419", result.imdbId)
     }
 

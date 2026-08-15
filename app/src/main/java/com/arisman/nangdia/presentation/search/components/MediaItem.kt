@@ -18,15 +18,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.arisman.nangdia.domain.model.MediaSearchResult
+import com.arisman.nangdia.ui.theme.CompactSpacing
 import com.arisman.nangdia.util.MediaPresentationUtil
 import com.arisman.nangdia.util.ratingColor
 
 @Composable
 fun MediaItem(
     media: MediaSearchResult,
+    modifier: Modifier = Modifier,
     onClick: (MediaSearchResult) -> Unit,
-    cast: List<String> = emptyList(),
-    modifier: Modifier = Modifier
+    cast: List<String> = emptyList()
 ) {
     Card(
         modifier = modifier
@@ -44,8 +45,8 @@ fun MediaItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(140.dp)
-                .padding(10.dp)
+                .height(CompactSpacing.searchRowHeight)
+                .padding(CompactSpacing.cardInnerPadding)
         ) {
             Box {
                 AsyncImage(
@@ -107,8 +108,8 @@ fun MediaItem(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
+                Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                 Surface(
                     shape = RoundedCornerShape(999.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
@@ -125,7 +126,7 @@ fun MediaItem(
                     )
                 }
                 if (cast.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(CompactSpacing.smallGap))
                     Text(
                         text = "Cast: ${cast.take(3).joinToString(", ")}",
                         style = MaterialTheme.typography.labelSmall,

@@ -30,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.arisman.nangdia.domain.model.MdbListMetadata
 import com.arisman.nangdia.domain.model.MediaSearchResult
 import com.arisman.nangdia.presentation.search.components.MediaItem
+import com.arisman.nangdia.ui.theme.CompactSpacing
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
@@ -43,13 +44,13 @@ fun ListsScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = CompactSpacing.screenPadding)
     ) {
         if (state.selectedList != null) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp),
+                    .padding(top = CompactSpacing.listGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
@@ -64,7 +65,7 @@ fun ListsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(CompactSpacing.listGap))
 
         AnimatedContent(
             targetState = state.selectedList != null,
@@ -133,8 +134,8 @@ fun DiscoveryView(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(vertical = CompactSpacing.smallGap),
+            verticalArrangement = Arrangement.spacedBy(CompactSpacing.gapMd)
         ) {
             items(topLists) { list ->
                 ListMetadataCard(
@@ -185,8 +186,8 @@ fun ItemsView(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(vertical = CompactSpacing.smallGap),
+            verticalArrangement = Arrangement.spacedBy(CompactSpacing.listGap)
         ) {
             items(items) { media ->
                 MediaItem(
@@ -218,7 +219,7 @@ fun ListMetadataCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp)
+                .padding(CompactSpacing.largeCardPadding)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -257,7 +258,7 @@ fun ListMetadataCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(CompactSpacing.gapMd))
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -289,7 +290,7 @@ fun ListMetadataCard(
             }
 
             if (!list.description.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(CompactSpacing.listGap))
                 Text(
                     text = list.description,
                     style = MaterialTheme.typography.bodySmall,

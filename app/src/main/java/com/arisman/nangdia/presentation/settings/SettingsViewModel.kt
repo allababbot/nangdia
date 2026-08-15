@@ -1,71 +1,45 @@
 package com.arisman.nangdia.presentation.settings
 
+import android.content.Intent
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.arisman.nangdia.domain.repository.SettingsRepository
+import com.arisman.nangdia.ui.theme.ThemeSettings
+import com.arisman.nangdia.util.CrashLogExporter
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SettingsState(
     val isDarkModeEnabled: Boolean = false,
     val isCompactLayoutEnabled: Boolean = false,
-    val areStreamingNotificationsEnabled: Boolean = true,
-    val isLoading: Boolean = false
+    val hasCrashLogs: Boolean = false
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val settingsRepository: SettingsRepository
+    private val themeSettings: ThemeSettings,
+    private val crashLogExporter: CrashLogExporter
 ) : ViewModel() {
 
-    private val _state = mutableStateOf(SettingsState())
+    private val _state = mutableStateOf(
+        SettingsState(
+            isDarkModeEnabled = themeSettings.isDarkMode,
+            isCompactLayoutEnabled = themeSettings.isCompactLayout,
+            hasCrashLogs = crashLogExporter.hasCrashLogs()
+        )
+    )
     val state: State<SettingsState> = _state
 
-    init {
-        loadSettings()
-    }
-
-    private fun loadSettings() {
-        viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
-            try {
-                val darkMode = settingsRepository.getDarkModeSetting()
-                val compactLayout = settingsRepository.getCompactLayoutSetting()
-                val notifications = settingsRepository.getStreamingNotificationsSetting()
-                _state.value = _state.value.copy(
-                    isDarkModeEnabled = darkMode,
-                    isCompactLayoutEnabled = compactLayout,
-                    areStreamingNotificationsEnabled = notifications,
-                    isLoading = false
-                )
-            } catch (e: Exception) {
-                // TODO: Handle error properly (e.g., log or expose error state)
-                _state.value = _state.value.copy(isLoading = false)
-            }
-        }
-    }
-
     fun toggleDarkMode(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.saveDarkModeSetting(enabled)
-            _state.value = _state.value.copy(isDarkModeEnabled = enabled)
-        }
+        themeSettings.updateDarkMode(enabled)
+        _state.value = _state.value.copy(isDarkModeEnabled = enabled)
     }
 
     fun toggleCompactLayout(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.saveCompactLayoutSetting(enabled)
-            _state.value = _state.value.copy(isCompactLayoutEnabled = enabled)
-        }
+        themeSettings.updateCompactLayout(enabled)
+        _state.value = _state.value.copy(isCompactLayoutEnabled = enabled)
     }
 
-    fun toggleStreamingNotifications(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.saveStreamingNotificationsSetting(enabled)
-            _state.value = _state.value.copy(areStreamingNotificationsEnabled = enabled)
-        }
-    }
+    /** Share intent for the on-disk crash logs, or null when there are none. */
+    fun buildShareIntent(): Intent? = crashLogExporter.buildShareIntent()
 }
